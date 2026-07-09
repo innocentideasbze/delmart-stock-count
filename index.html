@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#C1392B">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Stock Count">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>Stock Count · Del Mart</title>
+<style>
+  :root{
+    --paper:#F6F1E7;
+    --card:#FFFFFF;
+    --ink:#231F1A;
+    --ink-soft:#7A7164;
+    --red:#C1392B;
+    --red-dark:#8C2A20;
+    --line:#E6DCC6;
+    --line-strong:#CBBE9E;
+    --green:#3F7D58;
+    --green-soft:#E4EFE7;
+    --amber:#B5792A;
+    --amber-soft:#FBF1E1;
+    --radius:14px;
+    --radius-sm:9px;
+    --shadow:0 1px 2px rgba(35,31,26,.06), 0 6px 18px rgba(35,31,26,.07);
+    --safe-top:env(safe-area-inset-top,0px);
+    --safe-bottom:env(safe-area-inset-bottom,0px);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-tap-highlight-color:transparent;
+    overscroll-behavior-y:none;
+  }
+  .wrap{max-width:600px;margin:0 auto;padding-bottom:calc(40px + var(--safe-bottom));}
+
+  /* ---------- header ---------- */
+  header.topbar{
+    position:sticky;top:0;z-index:30;
+    background:linear-gradient(180deg,#FBF8F0 0%,#F6F1E7 100%);
+    border-bottom:1px solid var(--line-strong);
+    padding:calc(10px + var(--safe-top)) 16px 10px;
+  }
+  .brand-row{display:flex;align-items:center;gap:10px;}
+  .roof-mark{width:28px;height:22px;flex:0 0 auto;}
+  .brand-text{display:flex;flex-direction:column;line-height:1;}
+  .brand-text .wordmark{
+    font-size:16px;font-weight:800;letter-spacing:.06em;color:var(--red-dark);
+  }
+  .brand-text .tagline{font-size:10px;letter-spacing:.12em;color:var(--ink-soft);text-transform:uppercase;margin-top:2px;}
+  .dial-wrap{margin-left:auto;position:relative;width:46px;height:46px;flex:0 0 auto;}
+  .dial-wrap svg{transform:rotate(-90deg);}
+  .dial-track{fill:none;stroke:var(--line);stroke-width:6;}
+  .dial-fill{fill:none;stroke:var(--red);stroke-width:6;stroke-linecap:round;transition:stroke-dashoffset .35s ease;}
+  .dial-label{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:10.5px;font-weight:700;color:var(--ink);
+  }
+
+  .meta-row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;}
+  .field{flex:1 1 130px;min-width:120px;}
+  .field label{
+    display:block;font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
+    color:var(--ink-soft);margin-bottom:3px;
+  }
+  .field input[type="date"], .field input[type="text"]{
+    width:100%;border:1px solid var(--line-strong);background:var(--card);
+    border-radius:var(--radius-sm);padding:8px 9px;font-size:14.5px;color:var(--ink);
+    font-family:inherit;
+  }
+  .field input:focus{outline:2px solid var(--red);outline-offset:1px;}
+
+  .action-row{display:flex;gap:7px;margin-top:8px;flex-wrap:wrap;}
+  .btn{
+    appearance:none;border:none;border-radius:var(--radius-sm);
+    font-weight:700;font-size:12.5px;letter-spacing:.01em;
+    padding:8px 8px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;
+    font-family:inherit;flex:1 1 auto;min-width:0;white-space:nowrap;
+  }
+  .btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px;}
+  .btn-primary{background:var(--red);color:#fff;flex-grow:1.4;}
+  .btn-primary:active{background:var(--red-dark);}
+  .btn-ghost{background:var(--card);color:var(--ink);border:1px solid var(--line-strong);}
+  .btn-ghost:active{background:var(--line);}
+  .btn-danger-ghost{background:var(--card);color:var(--red-dark);border:1px solid var(--red);}
+  .btn-danger-ghost:active{background:#FBEAE7;}
+  .btn svg{width:14px;height:14px;flex:0 0 auto;}
+
+  .search-row{margin-top:9px;position:relative;}
+  .search-row input{
+    width:100%;border:1px solid var(--line-strong);background:var(--card);
+    border-radius:var(--radius-sm);padding:9px 12px 9px 34px;font-size:14.5px;color:var(--ink);
+    font-family:inherit;
+  }
+  .search-row input:focus{outline:2px solid var(--red);outline-offset:1px;}
+  .search-row .search-icon{
+    position:absolute;left:11px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--ink-soft);
+  }
+  .search-row .clear-search{
+    position:absolute;right:8px;top:50%;transform:translateY(-50%);
+    background:none;border:none;color:var(--ink-soft);font-size:18px;line-height:1;padding:4px;cursor:pointer;display:none;
+  }
+
+  .toolbar-row{display:flex;justify-content:space-between;align-items:center;margin-top:8px;}
+  .toolbar-row .hint{font-size:11px;color:var(--ink-soft);}
+  .toolbar-row .link-btn{
+    background:none;border:none;color:var(--red-dark);font-weight:700;font-size:12px;cursor:pointer;padding:4px 0;
+    font-family:inherit;
+  }
+
+  /* ---------- categories ---------- */
+  main{padding:12px 16px 0;}
+  details.category{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    margin-bottom:8px;box-shadow:var(--shadow);overflow:hidden;
+  }
+  details.category[data-hidden="true"]{display:none;}
+  details.category summary{
+    list-style:none;cursor:pointer;padding:11px 14px;display:flex;align-items:center;gap:10px;
+  }
+  details.category summary::-webkit-details-marker{display:none;}
+  .chev{width:15px;height:15px;flex:0 0 auto;color:var(--ink-soft);transition:transform .2s ease;}
+  details[open] .chev{transform:rotate(90deg);}
+  .cat-title-block{flex:1;min-width:0;}
+  .cat-name{font-size:14.5px;font-weight:800;letter-spacing:.01em;color:var(--ink);}
+  .cat-unit{font-size:11px;color:var(--ink-soft);margin-top:1px;}
+  .cat-badge{
+    flex:0 0 auto;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:12px;font-weight:700;color:var(--ink-soft);
+    background:var(--paper);border:1px solid var(--line-strong);border-radius:999px;padding:2px 8px;
+  }
+  .cat-badge.done{background:var(--green-soft);color:var(--green);border-color:var(--green);}
+
+  .col-header-row{
+    display:flex;align-items:center;gap:8px;padding:5px 14px;
+    border-top:1px solid var(--line);background:var(--paper);
+  }
+  .col-header-spacer{flex:1;min-width:0;}
+  .col-header{
+    width:112px;text-align:center;font-size:9.5px;font-weight:700;letter-spacing:.07em;
+    text-transform:uppercase;color:var(--ink-soft);flex:0 0 auto;
+  }
+  .col-header.order-col{width:46px;color:var(--amber);}
+
+  .item-list{border-top:1px solid var(--line);}
+  .item-row{
+    display:flex;align-items:center;gap:8px;padding:7px 14px;border-bottom:1px solid var(--line);
+  }
+  .item-row[data-hidden="true"]{display:none;}
+  .item-row:last-child{border-bottom:none;}
+  .item-row.has-value{background:#FCFAF4;}
+  .item-name{flex:1;min-width:0;font-size:14px;color:var(--ink);}
+  .qty-controls{display:flex;align-items:center;gap:5px;flex:0 0 auto;width:112px;justify-content:center;}
+  .stepper{
+    width:26px;height:26px;border-radius:999px;border:1px solid var(--line-strong);background:var(--paper);
+    color:var(--ink);font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;
+    cursor:pointer;padding:0;flex:0 0 auto;
+  }
+  .stepper:active{background:var(--line);}
+  .qty-input{
+    width:46px;text-align:center;border:1px solid var(--line-strong);border-radius:var(--radius-sm);
+    padding:6px 2px;font-size:14px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-weight:700;color:var(--ink);background:#fff;flex:0 0 auto;
+  }
+  .qty-input:focus{outline:2px solid var(--red);outline-offset:1px;}
+  .qty-input::-webkit-inner-spin-button,.qty-input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0;}
+
+  .order-input{
+    width:46px;text-align:center;border:1px solid var(--line-strong);border-radius:var(--radius-sm);
+    padding:6px 2px;font-size:14px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-weight:700;color:var(--ink);background:#fff;flex:0 0 auto;
+  }
+  .order-input:focus{outline:2px solid var(--amber);outline-offset:1px;}
+  .order-input.has-value{border-color:var(--amber);background:var(--amber-soft);}
+  .order-input::-webkit-inner-spin-button,.order-input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0;}
+
+  .empty-state{
+    text-align:center;padding:32px 20px;color:var(--ink-soft);font-size:13.5px;
+  }
+
+  footer.note{
+    text-align:center;font-size:11px;color:var(--ink-soft);padding:16px 20px 6px;
+  }
+
+  /* ---------- panel ---------- */
+  .overlay{
+    position:fixed;inset:0;background:rgba(35,31,26,.45);z-index:90;
+    display:flex;align-items:flex-end;justify-content:center;
+  }
+  .overlay.hidden{display:none;}
+  .panel{
+    background:var(--paper);width:100%;max-width:600px;border-radius:18px 18px 0 0;
+    max-height:85vh;display:flex;flex-direction:column;box-shadow:0 -8px 30px rgba(0,0,0,.25);
+  }
+  .panel-head{
+    display:flex;align-items:center;justify-content:space-between;padding:16px 16px 10px;
+    border-bottom:1px solid var(--line-strong);
+  }
+  .panel-head h2{font-size:16px;margin:0;font-weight:800;}
+  .panel-close{background:none;border:none;font-size:20px;color:var(--ink-soft);cursor:pointer;padding:4px;}
+  .panel-body{overflow-y:auto;padding:12px 16px calc(16px + var(--safe-bottom));}
+  .panel-actions{padding:10px 16px 4px;display:flex;gap:8px;}
+  .record-card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius-sm);
+    padding:12px;margin-bottom:8px;display:flex;align-items:center;gap:10px;
+  }
+  .record-card.active{border-color:var(--red);box-shadow:0 0 0 1px var(--red) inset;}
+  .record-info{flex:1;min-width:0;}
+  .record-date{font-weight:800;font-size:14.5px;}
+  .record-store{font-size:12.5px;color:var(--ink-soft);margin-top:1px;}
+  .record-progress{font-size:11.5px;color:var(--ink-soft);margin-top:3px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;}
+  .record-actions{display:flex;flex-direction:column;gap:6px;flex:0 0 auto;}
+  .icon-btn{
+    width:34px;height:34px;border-radius:999px;border:1px solid var(--line-strong);background:var(--paper);
+    display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink);flex:0 0 auto;
+  }
+  .icon-btn svg{width:16px;height:16px;}
+  .icon-btn.danger{color:var(--red-dark);}
+  .icon-btn.sm{width:28px;height:28px;}
+  .icon-btn.sm svg{width:13px;height:13px;}
+
+  /* ---------- catalog editor ---------- */
+  .cat-edit-card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius-sm);
+    padding:12px;margin-bottom:10px;
+  }
+  .cat-edit-head{display:flex;gap:7px;align-items:center;margin-bottom:9px;}
+  .cat-name-input{
+    flex:1.4;min-width:0;font-weight:800;font-size:14px;border:1px solid var(--line-strong);
+    border-radius:var(--radius-sm);padding:7px 9px;font-family:inherit;background:#fff;color:var(--ink);
+  }
+  .cat-unit-input{
+    flex:1;min-width:0;font-size:12.5px;border:1px solid var(--line-strong);border-radius:var(--radius-sm);
+    padding:7px 8px;font-family:inherit;background:#fff;color:var(--ink-soft);
+  }
+  .cat-name-input:focus,.cat-unit-input:focus,.item-name-input:focus{outline:2px solid var(--red);outline-offset:1px;}
+  .cat-edit-items{display:flex;flex-direction:column;gap:6px;}
+  .item-edit-row{display:flex;gap:7px;align-items:center;}
+  .item-name-input{
+    flex:1;min-width:0;font-size:14px;border:1px solid var(--line-strong);border-radius:var(--radius-sm);
+    padding:7px 9px;font-family:inherit;background:#fff;color:var(--ink);
+  }
+  .add-item-btn{
+    margin-top:8px;background:none;border:none;color:var(--red-dark);font-weight:700;font-size:12.5px;
+    cursor:pointer;padding:4px 0;font-family:inherit;
+  }
+  .cat-empty-note{font-size:12.5px;color:var(--ink-soft);padding:4px 0 6px;}
+
+  /* ---------- toast ---------- */
+  #toast{
+    position:fixed;bottom:calc(18px + var(--safe-bottom));left:50%;transform:translateX(-50%) translateY(10px);
+    background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;font-weight:600;
+    box-shadow:0 6px 20px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .25s ease, transform .25s ease;
+    z-index:200;max-width:88vw;text-align:center;
+  }
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand-row">
+      <svg class="roof-mark" viewBox="0 0 30 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M2 13 L15 2 L28 13" stroke="#C1392B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="6" y="13" width="18" height="9" rx="1.5" fill="#C1392B"/>
+      </svg>
+      <div class="brand-text">
+        <span class="wordmark">DEL MART</span>
+        <span class="tagline">Stock Count</span>
+      </div>
+      <div class="dial-wrap">
+        <svg width="46" height="46" viewBox="0 0 46 46">
+          <circle class="dial-track" cx="23" cy="23" r="18"/>
+          <circle id="dialFill" class="dial-fill" cx="23" cy="23" r="18" stroke-dasharray="113" stroke-dashoffset="113"/>
+        </svg>
+        <div class="dial-label" id="dialLabel">0/0</div>
+      </div>
+    </div>
+
+    <div class="meta-row">
+      <div class="field">
+        <label for="dateInput">Count date</label>
+        <input type="date" id="dateInput">
+      </div>
+      <div class="field">
+        <label for="countedByInput">Counted by</label>
+        <input type="text" id="countedByInput" placeholder="Who's counting?">
+      </div>
+      <div class="field">
+        <label for="storeInput">Store</label>
+        <input type="text" id="storeInput" placeholder="Bennys">
+      </div>
+    </div>
+
+    <div class="action-row">
+      <button class="btn btn-primary" id="newCountBtn">
+        <svg viewBox="0 0 16 16" fill="none"><path d="M8 2v12M2 8h12" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+        New count
+      </button>
+      <button class="btn btn-danger-ghost" id="clearCountBtn">
+        <svg viewBox="0 0 16 16" fill="none"><path d="M13 4a6 6 0 1 0 1 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M13 1v4h-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Clear
+      </button>
+    </div>
+    <div class="action-row">
+      <button class="btn btn-ghost" id="historyBtn">
+        <svg viewBox="0 0 16 16" fill="none"><path d="M2 8a6 6 0 1 0 1.8-4.3M2 2v4h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Saved
+      </button>
+      <button class="btn btn-ghost" id="exportBtn">
+        <svg viewBox="0 0 16 16" fill="none"><path d="M8 2v8m0 0-3-3m3 3 3-3M3 13h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Export
+      </button>
+      <button class="btn btn-ghost" id="shareBtn">
+        <svg viewBox="0 0 16 16" fill="none"><path d="M11 5.5 8 2 5 5.5M8 2v9M3 10v3.4c0 .3.3.6.6.6h8.8c.3 0 .6-.3.6-.6V10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Share
+      </button>
+    </div>
+    <div class="action-row">
+      <button class="btn btn-ghost" id="editItemsBtn">
+        <svg viewBox="0 0 16 16" fill="none"><path d="M11 2l3 3-7.5 7.5L3 13l.5-3.5L11 2z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/></svg>
+        Edit items
+      </button>
+    </div>
+
+    <div class="search-row">
+      <svg class="search-icon" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.6"/><path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <input type="text" id="searchInput" placeholder="Search items or categories…">
+      <button class="clear-search" id="clearSearchBtn" aria-label="Clear search">&times;</button>
+    </div>
+
+    <div class="toolbar-row">
+      <span class="hint" id="saveHint">Autosaves on this device</span>
+      <button class="link-btn" id="toggleAllBtn">Expand all</button>
+    </div>
+  </header>
+
+  <main id="categoriesRoot"></main>
+
+  <footer class="note">Counts are stored only on this device. Use Export to save a CSV copy.</footer>
+</div>
+
+<div class="overlay hidden" id="historyOverlay">
+  <div class="panel">
+    <div class="panel-head">
+      <h2>Saved counts</h2>
+      <button class="panel-close" id="closeHistoryBtn" aria-label="Close">&times;</button>
+    </div>
+    <div class="panel-actions">
+      <button class="btn btn-ghost" id="exportAllBtn" style="flex:1;">Export all as CSV</button>
+    </div>
+    <div class="panel-body" id="recordsList"></div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="catalogOverlay">
+  <div class="panel">
+    <div class="panel-head">
+      <h2>Edit items</h2>
+      <button class="panel-close" id="closeCatalogBtn" aria-label="Close">&times;</button>
+    </div>
+    <div class="panel-body" id="catalogList"></div>
+    <div class="panel-actions" style="padding-bottom:16px;">
+      <button class="btn btn-ghost" id="addCategoryBtn" style="flex:1;">+ Add category</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------------- default item data (from Bennys / Del Mart count sheet) ---------------- */
+  function buildDefaultCategories(){
+    var raw = [
+      {key:'sch40', name:'PVC Pipes SCH40', unit:'20ft', items:['1/2"','3/4"','1"','1-1/4"','1-1/2"','2"','3"','4"','6"']},
+      {key:'sdr26', name:'PVC Pipes SDR26', unit:'20ft', items:['1-1/4"','1-1/2"','2"','3"','4"']},
+      {key:'sdr21', name:'PVC Pipes SDR21', unit:'20ft', items:['1"']},
+      {key:'sdr35', name:'PVC Pipes SDR35', unit:'20ft', items:['4"']},
+      {key:'cpvc', name:'CPVC Pipes', unit:'10ft', items:['1/2"','3/4"']},
+      {key:'galv', name:'Galvanized Round Pipe', unit:'20ft', items:['1/2"','3/4"','1"','1-1/4"','1-1/2"','2"','3"']},
+      {key:'rpanel', name:'R-Panel Unpainted Roofing', unit:null, items:['8ft','10ft','12ft','14ft','16ft']},
+      {key:'barbwire', name:'Barbwire', unit:'Rolls', items:['250mm','350mm']},
+      {key:'hardboard', name:"Hardboard & Plywood", unit:"4' x 8'", items:['Hardboard - 1/8"','Plywood CDX - 1/2"','Plywood CDX - 5/8"','Plywood CDX - 3/4"']},
+      {key:'ridging', name:'Painted & Unpainted Ridging', unit:null, items:['Castle Brown','Barrier Reef Green','Forever Blue','Always Red','Ivory Grand','Caribbean Blue','Best White','Unpainted']},
+      {key:'intplywood', name:'Interior Plywood', unit:"4' x 8'", items:['3/16"','1/4"','3/8"','1/2"','5/8"','3/4"']},
+      {key:'plycem', name:'Plycem', unit:"4' x 8'", items:['1/4"','5/16"','3/8"','1/2"','5/8"','3/4"']},
+      {key:'gutters', name:'Gutters', unit:null, items:['Genova Gutter - 10ft','Downspout Pipe - 10ft']},
+      {key:'cornerbeads', name:'Corner Beads', unit:null, items:['Metal - 8ft','Plastic - 10ft']},
+      {key:'sheetrock', name:'Sheetrock', unit:"4' x 8'", items:['Reg','MR']},
+      {key:'other', name:'Other Items', unit:null, items:['American Thinset','Tile Adhesive - 3.5Gal','Black Tying Wire - 100lb']}
+    ];
+    return raw.map(function(cat){
+      return {
+        id: cat.key,
+        name: cat.name,
+        unit: cat.unit,
+        items: cat.items.map(function(label, idx){ return {id: cat.key+'__'+idx, name: label}; })
+      };
+    });
+  }
+
+  var STORAGE_KEY = 'delmart_stock_counts_v1';
+  var CATALOG_KEY = 'delmart_stock_catalog_v1';
+
+  function newCatalogId(prefix){
+    return prefix + '_' + Date.now() + '_' + Math.random().toString(36).slice(2,7);
+  }
+
+  /* ---------------- catalog (categories & items) ---------------- */
+  function loadCatalog(){
+    try{
+      var raw = localStorage.getItem(CATALOG_KEY);
+      if(raw){
+        var parsed = JSON.parse(raw);
+        if(Array.isArray(parsed)) return parsed;
+      }
+    }catch(e){}
+    return buildDefaultCategories();
+  }
+
+  var CATEGORIES = loadCatalog();
+
+  function saveCatalog(){
+    try{ localStorage.setItem(CATALOG_KEY, JSON.stringify(CATEGORIES)); }
+    catch(e){ showToast('Could not save item list'); }
+  }
+  saveCatalog();
+
+  function getTotalItems(){
+    return CATEGORIES.reduce(function(n,c){ return n + c.items.length; }, 0);
+  }
+  function findCategory(catId){
+    return CATEGORIES.filter(function(c){ return c.id === catId; })[0];
+  }
+
+  /* ---------------- counts storage ---------------- */
+  function todayStr(){
+    var d = new Date();
+    var m = String(d.getMonth()+1).padStart(2,'0');
+    var day = String(d.getDate()).padStart(2,'0');
+    return d.getFullYear() + '-' + m + '-' + day;
+  }
+
+  function loadStore(){
+    try{
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if(raw) return JSON.parse(raw);
+    }catch(e){}
+    return null;
+  }
+  function saveStore(){
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    catch(e){ showToast('Could not save — storage may be full'); }
+  }
+  function newId(){
+    return 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2,7);
+  }
+  function makeRecord(date, store, countedBy){
+    return {id:newId(), date:date||todayStr(), store:store||'Bennys', countedBy:countedBy||'', items:{}, orders:{}, updatedAt:Date.now()};
+  }
+
+  var state = loadStore();
+  if(!state || !state.records || !Object.keys(state.records).length){
+    var first = makeRecord();
+    state = {records:{}, activeId:first.id};
+    state.records[first.id] = first;
+    saveStore();
+  } else {
+    Object.values(state.records).forEach(function(rec){
+      if(typeof rec.countedBy !== 'string') rec.countedBy = '';
+      if(!rec.orders || typeof rec.orders !== 'object') rec.orders = {};
+    });
+  }
+  function activeRecord(){ return state.records[state.activeId]; }
+
+  /* ---------------- dom refs ---------------- */
+  var rootEl = document.getElementById('categoriesRoot');
+  var dateInput = document.getElementById('dateInput');
+  var storeInput = document.getElementById('storeInput');
+  var countedByInput = document.getElementById('countedByInput');
+  var searchInput = document.getElementById('searchInput');
+  var clearSearchBtn = document.getElementById('clearSearchBtn');
+  var toggleAllBtn = document.getElementById('toggleAllBtn');
+  var dialFill = document.getElementById('dialFill');
+  var dialLabel = document.getElementById('dialLabel');
+
+  var DIAL_CIRC = 2 * Math.PI * 18;
+  dialFill.setAttribute('stroke-dasharray', DIAL_CIRC.toFixed(1));
+
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+
+  /* ---------------- main list rendering ---------------- */
+  function buildCategoriesDOM(){
+    if(!CATEGORIES.length){
+      rootEl.innerHTML = '<div class="empty-state">No items yet. Tap "Edit items" below to add categories and items.</div>';
+      return;
+    }
+    var html = '';
+    CATEGORIES.forEach(function(cat, ci){
+      html += '<details class="category" data-cat="'+cat.id+'" '+(ci===0?'open':'')+'>';
+      html += '<summary>';
+      html += '<svg class="chev" viewBox="0 0 16 16" fill="none"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      html += '<span class="cat-title-block"><span class="cat-name">'+escapeHtml(cat.name)+'</span>';
+      if(cat.unit) html += '<span class="cat-unit">'+escapeHtml(cat.unit)+'</span>';
+      html += '</span>';
+      html += '<span class="cat-badge" data-cat-badge="'+cat.id+'">0/'+cat.items.length+'</span>';
+      html += '</summary>';
+      if(cat.items.length){
+        html += '<div class="col-header-row"><span class="col-header-spacer"></span><span class="col-header">Counted</span><span class="col-header order-col">Order Qty</span></div>';
+        html += '<div class="item-list">';
+        cat.items.forEach(function(item){
+          var itemId = item.id;
+          html += '<div class="item-row" data-row="'+itemId+'" data-search="'+escapeHtml((cat.name+' '+item.name).toLowerCase())+'">';
+          html += '<span class="item-name">'+escapeHtml(item.name)+'</span>';
+          html += '<div class="qty-controls">';
+          html += '<button type="button" class="stepper" data-step="-1" data-target="'+itemId+'" aria-label="Decrease counted">&minus;</button>';
+          html += '<input class="qty-input" type="number" inputmode="numeric" min="0" step="1" data-item="'+itemId+'" placeholder="—">';
+          html += '<button type="button" class="stepper" data-step="1" data-target="'+itemId+'" aria-label="Increase counted">+</button>';
+          html += '</div>';
+          html += '<input class="order-input" type="number" inputmode="numeric" min="0" step="1" data-order="'+itemId+'" placeholder="—">';
+          html += '</div>';
+        });
+        html += '</div>';
+      } else {
+        html += '<div class="cat-empty-note" style="padding:4px 14px 12px;">No items in this category yet.</div>';
+      }
+      html += '</details>';
+    });
+    rootEl.innerHTML = html;
+  }
+
+  function fillFormFromRecord(){
+    var rec = activeRecord();
+    dateInput.value = rec.date;
+    storeInput.value = rec.store;
+    countedByInput.value = rec.countedBy || '';
+    rootEl.querySelectorAll('.qty-input').forEach(function(inp){
+      var id = inp.getAttribute('data-item');
+      var v = rec.items[id];
+      inp.value = (v === undefined ? '' : v);
+      inp.closest('.item-row').classList.toggle('has-value', v !== undefined && v !== '');
+    });
+    rootEl.querySelectorAll('.order-input').forEach(function(inp){
+      var id = inp.getAttribute('data-order');
+      var v = rec.orders[id];
+      inp.value = (v === undefined ? '' : v);
+      inp.classList.toggle('has-value', v !== undefined && v !== '');
+    });
+    updateAllBadges();
+  }
+
+  function updateAllBadges(){
+    var rec = activeRecord();
+    var totalCounted = 0;
+    CATEGORIES.forEach(function(cat){
+      var counted = 0;
+      cat.items.forEach(function(item){
+        var v = rec.items[item.id];
+        if(v !== undefined && v !== '') counted++;
+      });
+      totalCounted += counted;
+      var badge = rootEl.querySelector('[data-cat-badge="'+cat.id+'"]');
+      if(badge){
+        badge.textContent = counted+'/'+cat.items.length;
+        badge.classList.toggle('done', cat.items.length>0 && counted === cat.items.length);
+      }
+    });
+    var total = getTotalItems();
+    var pct = total ? totalCounted/total : 0;
+    dialFill.setAttribute('stroke-dashoffset', (DIAL_CIRC*(1-pct)).toFixed(1));
+    dialLabel.textContent = totalCounted+'/'+total;
+  }
+
+  function rebuildEverything(){
+    buildCategoriesDOM();
+    fillFormFromRecord();
+    applySearch();
+  }
+
+  /* ---------------- toast ---------------- */
+  var toastEl = document.getElementById('toast');
+  var toastTimer;
+  function showToast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 2200);
+  }
+
+  /* ---------------- init ---------------- */
+  buildCategoriesDOM();
+  fillFormFromRecord();
+
+  /* ---------------- item input events ---------------- */
+  rootEl.addEventListener('input', function(e){
+    var rec = activeRecord();
+    if(e.target.classList.contains('qty-input')){
+      var id = e.target.getAttribute('data-item');
+      var raw = e.target.value;
+      if(raw === ''){ delete rec.items[id]; }
+      else { rec.items[id] = String(Math.max(0, parseInt(raw,10) || 0)); }
+      e.target.closest('.item-row').classList.toggle('has-value', raw !== '');
+      rec.updatedAt = Date.now();
+      saveStore();
+      updateAllBadges();
+    } else if(e.target.classList.contains('order-input')){
+      var oid = e.target.getAttribute('data-order');
+      var oraw = e.target.value;
+      if(oraw === ''){ delete rec.orders[oid]; }
+      else { rec.orders[oid] = String(Math.max(0, parseInt(oraw,10) || 0)); }
+      e.target.classList.toggle('has-value', oraw !== '');
+      rec.updatedAt = Date.now();
+      saveStore();
+    }
+  });
+
+  rootEl.addEventListener('click', function(e){
+    var btn = e.target.closest('.stepper');
+    if(!btn) return;
+    var id = btn.getAttribute('data-target');
+    var delta = parseInt(btn.getAttribute('data-step'),10);
+    var input = rootEl.querySelector('.qty-input[data-item="'+id+'"]');
+    var current = parseInt(input.value,10);
+    if(isNaN(current)) current = 0;
+    var next = Math.max(0, current + delta);
+    input.value = next;
+    input.dispatchEvent(new Event('input', {bubbles:true}));
+  });
+
+  dateInput.addEventListener('change', function(){
+    activeRecord().date = dateInput.value || todayStr();
+    activeRecord().updatedAt = Date.now();
+    saveStore();
+  });
+  storeInput.addEventListener('input', function(){
+    activeRecord().store = storeInput.value || 'Bennys';
+    activeRecord().updatedAt = Date.now();
+    saveStore();
+  });
+  countedByInput.addEventListener('input', function(){
+    activeRecord().countedBy = countedByInput.value;
+    activeRecord().updatedAt = Date.now();
+    saveStore();
+  });
+
+  /* ---------------- new count / clear count ---------------- */
+  document.getElementById('newCountBtn').addEventListener('click', function(){
+    var prevStore = activeRecord().store;
+    var prevCountedBy = activeRecord().countedBy;
+    var rec = makeRecord(todayStr(), prevStore, prevCountedBy);
+    state.records[rec.id] = rec;
+    state.activeId = rec.id;
+    saveStore();
+    fillFormFromRecord();
+    document.querySelectorAll('details.category').forEach(function(d,i){ d.open = (i===0); });
+    window.scrollTo({top:0, behavior:'smooth'});
+    showToast('New count started for '+rec.date+' — previous count saved');
+  });
+
+  document.getElementById('clearCountBtn').addEventListener('click', function(){
+    if(!confirm('Clear all entered quantities and order amounts for this count? This cannot be undone.')) return;
+    var rec = activeRecord();
+    rec.items = {};
+    rec.orders = {};
+    rec.updatedAt = Date.now();
+    saveStore();
+    fillFormFromRecord();
+    showToast('Count cleared — starting over');
+  });
+
+  /* ---------------- search ---------------- */
+  function applySearch(){
+    var q = searchInput.value.trim().toLowerCase();
+    clearSearchBtn.style.display = q ? 'block' : 'none';
+    var cats = rootEl.querySelectorAll('details.category');
+    cats.forEach(function(catEl){
+      var rows = catEl.querySelectorAll('.item-row');
+      var anyMatch = false;
+      rows.forEach(function(row){
+        var hay = row.getAttribute('data-search');
+        var match = !q || hay.indexOf(q) !== -1;
+        row.setAttribute('data-hidden', match ? 'false' : 'true');
+        if(match) anyMatch = true;
+      });
+      if(rows.length === 0) anyMatch = !q;
+      catEl.setAttribute('data-hidden', anyMatch ? 'false' : 'true');
+      if(q){ catEl.open = anyMatch; }
+    });
+  }
+  searchInput.addEventListener('input', applySearch);
+  clearSearchBtn.addEventListener('click', function(){
+    searchInput.value=''; applySearch(); searchInput.focus();
+  });
+
+  /* expand / collapse all */
+  var expanded = false;
+  toggleAllBtn.addEventListener('click', function(){
+    expanded = !expanded;
+    document.querySelectorAll('details.category').forEach(function(d){ d.open = expanded; });
+    toggleAllBtn.textContent = expanded ? 'Collapse all' : 'Expand all';
+  });
+
+  /* ---------------- CSV export ---------------- */
+  function csvEscape(v){
+    v = String(v);
+    if(/[",\n]/.test(v)) return '"'+v.replace(/"/g,'""')+'"';
+    return v;
+  }
+  function recordToRows(rec){
+    var rows = [];
+    CATEGORIES.forEach(function(cat){
+      cat.items.forEach(function(item){
+        var qv = rec.items[item.id];
+        var ov = rec.orders[item.id];
+        rows.push([rec.date, rec.store, rec.countedBy||'', cat.name, item.name, (qv===undefined?'':qv), (ov===undefined?'':ov)]);
+      });
+    });
+    return rows;
+  }
+  function buildCsvString(header, rows){
+    var lines = [header.map(csvEscape).join(',')];
+    rows.forEach(function(r){ lines.push(r.map(csvEscape).join(',')); });
+    return lines.join('\n');
+  }
+  function downloadCsv(filename, header, rows){
+    var blob = new Blob([buildCsvString(header, rows)], {type:'text/csv;charset=utf-8;'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); }, 100);
+  }
+  var CSV_HEADER = ['Date','Store','Counted By','Category','Item','Quantity Counted','Suggested Order Qty'];
+
+  document.getElementById('exportBtn').addEventListener('click', function(){
+    var rec = activeRecord();
+    var rows = recordToRows(rec);
+    var safeStore = (rec.store||'store').replace(/[^a-z0-9]+/gi,'-');
+    downloadCsv('stock-count-'+safeStore+'-'+rec.date+'.csv', CSV_HEADER, rows);
+    showToast('CSV exported');
+  });
+  document.getElementById('shareBtn').addEventListener('click', function(){
+    var rec = activeRecord();
+    var rows = recordToRows(rec);
+    var safeStore = (rec.store||'store').replace(/[^a-z0-9]+/gi,'-');
+    var filename = 'stock-count-'+safeStore+'-'+rec.date+'.csv';
+    var csvStr = buildCsvString(CSV_HEADER, rows);
+    var file;
+    try{ file = new File([csvStr], filename, {type:'text/csv'}); }catch(e){ file = null; }
+
+    if(file && navigator.canShare && navigator.canShare({files:[file]})){
+      navigator.share({
+        files:[file],
+        title:'Stock count — '+rec.store+' ('+rec.date+')',
+        text:'Stock count CSV for '+rec.store+' on '+rec.date
+      }).then(function(){
+        showToast('Shared');
+      }).catch(function(err){
+        if(err && err.name !== 'AbortError'){
+          downloadCsv(filename, CSV_HEADER, rows);
+          showToast('Could not open share sheet — CSV downloaded instead');
+        }
+      });
+    } else {
+      downloadCsv(filename, CSV_HEADER, rows);
+      showToast('Sharing not supported on this browser — CSV downloaded instead');
+    }
+  });
+  document.getElementById('exportAllBtn').addEventListener('click', function(){
+    var allRows = [];
+    Object.values(state.records).sort(function(a,b){return (a.date>b.date)?-1:1;}).forEach(function(rec){
+      allRows = allRows.concat(recordToRows(rec));
+    });
+    downloadCsv('stock-counts-all.csv', CSV_HEADER, allRows);
+    showToast('All counts exported');
+  });
+
+  /* ---------------- saved counts panel ---------------- */
+  var historyOverlay = document.getElementById('historyOverlay');
+  var recordsList = document.getElementById('recordsList');
+
+  function renderRecordsList(){
+    var recs = Object.values(state.records).sort(function(a,b){ return b.updatedAt - a.updatedAt; });
+    var total = getTotalItems();
+    var html = '';
+    recs.forEach(function(rec){
+      var counted = 0;
+      Object.keys(rec.items).forEach(function(k){ if(rec.items[k] !== '') counted++; });
+      var isActive = rec.id === state.activeId;
+      html += '<div class="record-card'+(isActive?' active':'')+'" data-id="'+rec.id+'">';
+      html += '<div class="record-info">';
+      html += '<div class="record-date">'+escapeHtml(rec.date)+'</div>';
+      html += '<div class="record-store">'+escapeHtml(rec.store)+(rec.countedBy ? ' · Counted by '+escapeHtml(rec.countedBy) : '')+'</div>';
+      html += '<div class="record-progress">'+counted+' / '+total+' items counted</div>';
+      html += '</div>';
+      html += '<div class="record-actions">';
+      if(!isActive) html += '<button class="icon-btn" data-open="'+rec.id+'" aria-label="Open"><svg viewBox="0 0 16 16" fill="none"><path d="M3 8h10m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
+      html += '<button class="icon-btn" data-export="'+rec.id+'" aria-label="Export"><svg viewBox="0 0 16 16" fill="none"><path d="M8 2v8m0 0-3-3m3 3 3-3M3 13h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
+      html += '<button class="icon-btn danger" data-delete="'+rec.id+'" aria-label="Delete"><svg viewBox="0 0 16 16" fill="none"><path d="M3 4h10M6 4V2.6h4V4M4.5 4l.7 9.4h5.6L11.5 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
+      html += '</div></div>';
+    });
+    recordsList.innerHTML = html || '<div class="empty-state">No saved counts yet.</div>';
+  }
+
+  document.getElementById('historyBtn').addEventListener('click', function(){
+    renderRecordsList();
+    historyOverlay.classList.remove('hidden');
+  });
+  document.getElementById('closeHistoryBtn').addEventListener('click', function(){
+    historyOverlay.classList.add('hidden');
+  });
+  historyOverlay.addEventListener('click', function(e){
+    if(e.target === historyOverlay) historyOverlay.classList.add('hidden');
+  });
+
+  recordsList.addEventListener('click', function(e){
+    var openBtn = e.target.closest('[data-open]');
+    var exportBtn = e.target.closest('[data-export]');
+    var deleteBtn = e.target.closest('[data-delete]');
+
+    if(openBtn){
+      state.activeId = openBtn.getAttribute('data-open');
+      saveStore();
+      fillFormFromRecord();
+      historyOverlay.classList.add('hidden');
+      showToast('Switched to '+activeRecord().date+' count');
+      return;
+    }
+    if(exportBtn){
+      var rec = state.records[exportBtn.getAttribute('data-export')];
+      var safeStore = (rec.store||'store').replace(/[^a-z0-9]+/gi,'-');
+      downloadCsv('stock-count-'+safeStore+'-'+rec.date+'.csv', CSV_HEADER, recordToRows(rec));
+      showToast('CSV exported');
+      return;
+    }
+    if(deleteBtn){
+      var id = deleteBtn.getAttribute('data-delete');
+      var rec2 = state.records[id];
+      if(!confirm('Delete the '+rec2.date+' count for '+rec2.store+'? This cannot be undone.')) return;
+      delete state.records[id];
+      if(state.activeId === id){
+        var remaining = Object.values(state.records).sort(function(a,b){return b.updatedAt-a.updatedAt;});
+        if(remaining.length){ state.activeId = remaining[0].id; }
+        else { var nrec = makeRecord(); state.records[nrec.id]=nrec; state.activeId = nrec.id; }
+        fillFormFromRecord();
+      }
+      saveStore();
+      renderRecordsList();
+      showToast('Count deleted');
+    }
+  });
+
+  /* ---------------- catalog editor panel ---------------- */
+  var catalogOverlay = document.getElementById('catalogOverlay');
+  var catalogList = document.getElementById('catalogList');
+
+  function renderCatalogEditor(){
+    var html = '';
+    CATEGORIES.forEach(function(cat){
+      html += '<div class="cat-edit-card" data-cat-id="'+cat.id+'">';
+      html += '<div class="cat-edit-head">';
+      html += '<input class="cat-name-input" type="text" data-cat="'+cat.id+'" value="'+escapeHtml(cat.name)+'" placeholder="Category name">';
+      html += '<input class="cat-unit-input" type="text" data-cat-unit="'+cat.id+'" value="'+escapeHtml(cat.unit||'')+'" placeholder="Unit (optional)">';
+      html += '<button type="button" class="icon-btn danger" data-del-cat="'+cat.id+'" aria-label="Delete category"><svg viewBox="0 0 16 16" fill="none"><path d="M3 4h10M6 4V2.6h4V4M4.5 4l.7 9.4h5.6L11.5 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
+      html += '</div>';
+      if(cat.items.length){
+        html += '<div class="cat-edit-items">';
+        cat.items.forEach(function(item){
+          html += '<div class="item-edit-row" data-item-row="'+item.id+'">';
+          html += '<input class="item-name-input" type="text" data-cat="'+cat.id+'" data-item="'+item.id+'" value="'+escapeHtml(item.name)+'">';
+          html += '<button type="button" class="icon-btn danger sm" data-del-item-cat="'+cat.id+'" data-del-item="'+item.id+'" aria-label="Delete item"><svg viewBox="0 0 16 16" fill="none"><path d="M3 4h10M6 4V2.6h4V4M4.5 4l.7 9.4h5.6L11.5 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
+          html += '</div>';
+        });
+        html += '</div>';
+      } else {
+        html += '<div class="cat-empty-note">No items in this category yet.</div>';
+      }
+      html += '<button type="button" class="add-item-btn" data-add-item-cat="'+cat.id+'">+ Add item</button>';
+      html += '</div>';
+    });
+    catalogList.innerHTML = html || '<div class="empty-state">No categories yet. Tap "Add category" below.</div>';
+  }
+
+  document.getElementById('editItemsBtn').addEventListener('click', function(){
+    renderCatalogEditor();
+    catalogOverlay.classList.remove('hidden');
+  });
+  function closeCatalog(){
+    catalogOverlay.classList.add('hidden');
+    rebuildEverything();
+  }
+  document.getElementById('closeCatalogBtn').addEventListener('click', closeCatalog);
+  catalogOverlay.addEventListener('click', function(e){
+    if(e.target === catalogOverlay) closeCatalog();
+  });
+
+  catalogList.addEventListener('input', function(e){
+    if(e.target.classList.contains('cat-name-input')){
+      var cat = findCategory(e.target.getAttribute('data-cat'));
+      if(cat){ cat.name = e.target.value; saveCatalog(); }
+    } else if(e.target.classList.contains('cat-unit-input')){
+      var cat2 = findCategory(e.target.getAttribute('data-cat-unit'));
+      if(cat2){ cat2.unit = e.target.value || null; saveCatalog(); }
+    } else if(e.target.classList.contains('item-name-input')){
+      var cat3 = findCategory(e.target.getAttribute('data-cat'));
+      if(cat3){
+        var itemId = e.target.getAttribute('data-item');
+        var item = cat3.items.filter(function(it){ return it.id === itemId; })[0];
+        if(item){ item.name = e.target.value; saveCatalog(); }
+      }
+    }
+  });
+
+  catalogList.addEventListener('click', function(e){
+    var delCat = e.target.closest('[data-del-cat]');
+    var delItem = e.target.closest('[data-del-item]');
+    var addItem = e.target.closest('[data-add-item-cat]');
+
+    if(delCat){
+      var catId = delCat.getAttribute('data-del-cat');
+      if(!confirm('Delete this category and its items from the list? Numbers already saved in past counts will stay saved but this category will no longer appear.')) return;
+      CATEGORIES = CATEGORIES.filter(function(c){ return c.id !== catId; });
+      saveCatalog();
+      renderCatalogEditor();
+      return;
+    }
+    if(delItem){
+      var catId2 = delItem.getAttribute('data-del-item-cat');
+      var itemId2 = delItem.getAttribute('data-del-item');
+      var cat4 = findCategory(catId2);
+      if(cat4){
+        cat4.items = cat4.items.filter(function(it){ return it.id !== itemId2; });
+        saveCatalog();
+        renderCatalogEditor();
+      }
+      return;
+    }
+    if(addItem){
+      var catId3 = addItem.getAttribute('data-add-item-cat');
+      var cat5 = findCategory(catId3);
+      if(cat5){
+        var newItem = {id:newCatalogId('it'), name:'New item'};
+        cat5.items.push(newItem);
+        saveCatalog();
+        renderCatalogEditor();
+        var sel2 = catalogList.querySelector('[data-item-row="'+newItem.id+'"] input');
+        if(sel2){ sel2.focus(); sel2.select(); }
+      }
+      return;
+    }
+  });
+
+  document.getElementById('addCategoryBtn').addEventListener('click', function(){
+    var newCat = {id:newCatalogId('cat'), name:'New Category', unit:null, items:[]};
+    CATEGORIES.push(newCat);
+    saveCatalog();
+    renderCatalogEditor();
+    var sel = catalogList.querySelector('[data-cat="'+newCat.id+'"].cat-name-input');
+    if(sel){ sel.focus(); sel.select(); }
+  });
+
+  applySearch();
+})();
+</script>
+<script>
+  if('serviceWorker' in navigator){
+    window.addEventListener('load', function(){
+      navigator.serviceWorker.register('./sw.js').catch(function(){
+        /* registration failure (e.g. non-secure context) — app still works, just not installable/offline-cached */
+      });
+    });
+  }
+</script>
+</body>
+</html>
