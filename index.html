@@ -71,12 +71,14 @@
     display:block;font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
     color:var(--ink-soft);margin-bottom:3px;
   }
-  .field input[type="date"], .field input[type="text"]{
+  .field input[type="date"], .field input[type="text"], .field select{
     width:100%;border:1px solid var(--line-strong);background:var(--card);
     border-radius:var(--radius-sm);padding:8px 9px;font-size:14.5px;color:var(--ink);
     font-family:inherit;
   }
-  .field input:focus{outline:2px solid var(--red);outline-offset:1px;}
+  .field input:focus, .field select:focus{outline:2px solid var(--red);outline-offset:1px;}
+  .sheet-field{flex:1 1 100%;}
+  .sheet-field select{font-weight:700;}
 
   .action-row{display:flex;gap:7px;margin-top:8px;flex-wrap:wrap;}
   .btn{
@@ -290,6 +292,13 @@
     </div>
 
     <div class="meta-row">
+      <div class="field sheet-field">
+        <label for="sheetSelect">Stock Sheet</label>
+        <select id="sheetSelect"></select>
+      </div>
+    </div>
+
+    <div class="meta-row">
       <div class="field">
         <label for="dateInput">Count date</label>
         <input type="date" id="dateInput">
@@ -300,7 +309,7 @@
       </div>
       <div class="field">
         <label for="storeInput">Store</label>
-        <input type="text" id="storeInput" placeholder="Bennys">
+        <input type="text" id="storeInput" placeholder="e.g. Bennys">
       </div>
     </div>
 
@@ -368,7 +377,7 @@
 <div class="overlay hidden" id="catalogOverlay">
   <div class="panel">
     <div class="panel-head">
-      <h2>Edit items</h2>
+      <h2 id="catalogPanelTitle">Edit items</h2>
       <button class="panel-close" id="closeCatalogBtn" aria-label="Close">&times;</button>
     </div>
     <div class="panel-body" id="catalogList"></div>
@@ -384,9 +393,41 @@
 (function(){
   "use strict";
 
-  /* ---------------- default item data (from Bennys / Del Mart count sheet) ---------------- */
-  function buildDefaultCategories(){
+  /* ---------------- default item data (from Del Mart count sheets) ---------------- */
+  function catsFor(sheetId, raw){
+    return raw.map(function(cat){
+      return {
+        id: sheetId+'__'+cat.key,
+        name: cat.name,
+        unit: cat.unit,
+        items: cat.items.map(function(label, idx){ return {id: sheetId+'__'+cat.key+'__'+idx, name: label}; })
+      };
+    });
+  }
+
+  function buildLumberCategories(sheetId, treated){
+    var LEN7 = ['8ft','10ft','12ft','14ft','16ft','18ft','20ft'];
+    var group1x = ['1 x 3','1 x 4','1 x 6','1 x 8','1 x 10','1 x 12'];
+    var group2x = ['2 x 3','2 x 4','2 x 6','2 x 8','2 x 10','2 x 12'];
+    var group46 = ['4 x 4','4 x 6','6 x 6'];
+    function dimItems(dims){
+      var items = [];
+      dims.forEach(function(d){ LEN7.forEach(function(len){ items.push(d+' — '+len); }); });
+      return items;
+    }
+    var labelPrefix = treated ? 'Treated Lumber/Curado' : 'Rough Lumber';
     var raw = [
+      {key:'group1x', name: labelPrefix+' — 1x', unit:null, items: dimItems(group1x)},
+      {key:'group2x', name: labelPrefix+' — 2x', unit:null, items: dimItems(group2x)},
+      {key:'group46', name: labelPrefix+' — 4x/6x', unit:null, items: dimItems(group46)},
+      {key:'flooring', name: treated ? 'Flooring (Treated)' : 'Flooring', unit:null, items: LEN7.map(function(len){ return '1 x 6 — '+len; })},
+      {key:'siding', name: treated ? 'Siding (Treated)' : 'Siding', unit:null, items: LEN7.map(function(len){ return '1 x 8 — '+len; })}
+    ];
+    return catsFor(sheetId, raw);
+  }
+
+  function buildDefaultSheets(){
+    var bennysRaw = [
       {key:'sch40', name:'PVC Pipes SCH40', unit:'20ft', items:['1/2"','3/4"','1"','1-1/4"','1-1/2"','2"','3"','4"','6"']},
       {key:'sdr26', name:'PVC Pipes SDR26', unit:'20ft', items:['1-1/4"','1-1/2"','2"','3"','4"']},
       {key:'sdr21', name:'PVC Pipes SDR21', unit:'20ft', items:['1"']},
@@ -404,45 +445,131 @@
       {key:'sheetrock', name:'Sheetrock', unit:"4' x 8'", items:['Reg','MR']},
       {key:'other', name:'Other Items', unit:null, items:['American Thinset','Tile Adhesive - 3.5Gal','Black Tying Wire - 100lb']}
     ];
-    return raw.map(function(cat){
-      return {
-        id: cat.key,
-        name: cat.name,
-        unit: cat.unit,
-        items: cat.items.map(function(label, idx){ return {id: cat.key+'__'+idx, name: label}; })
-      };
-    });
+    var josephRaw = [
+      {key:'corrsteelrod', name:'Corrugated Steel Rod', unit:null, items:['1/4" x 20ft','3/8" x 40ft','1/2" x 40ft','5/8" x 40ft']},
+      {key:'squarerod', name:'Square Rod', unit:'20ft', items:['3/8"','1/2"']},
+      {key:'blacksquaretube', name:'Black Square Tubing', unit:'20ft', items:['1/2"','3/4"','1"','1_1/4"','1_1/2"','2"']},
+      {key:'expandedmetal', name:'Expanded Metal', unit:null, items:['3/4" Raised','3/4" Flat','1" Flat']},
+      {key:'angleiron', name:'Angle Iron', unit:'20ft', items:['1/8" x 3/4"','1/8" x 1"','1/8" x 1_1/4"','1/8" x 1_1/2"','1/8" x 2"','3/16" x 1"','3/16" x 1_1/4"','3/16" x 1_1/2"','3/16" x 2"','1/4" x 1"','1/4" x 1_1/4"','1/4" x 1_1/2"','1/4" x 2"']},
+      {key:'steelfabric', name:'Steel Fabric', unit:null, items:['8ft x 20ft x 10g (Shts)','8ft x 20ft x 6g (Shts)','8ft x 132ft x 10g (Roll)','8ft x 132ft x 6g (Roll)']},
+      {key:'smoothrod', name:'Smooth Rod', unit:'20ft', items:['3/8"','1/2"']},
+      {key:'blackrecttube', name:'Black Rectangular Tubing', unit:'20ft', items:['1" x 2"','1_1/2" x 3"']},
+      {key:'twistedrod', name:'Twisted Rod', unit:'20ft', items:['3/8"','1/2"']},
+      {key:'cdxplywood', name:'CDX Plywood', unit:null, items:['4ft x 8ft x 1/2"']},
+      {key:'flatiron', name:'Flat Iron', unit:'20ft', items:['1/8" x 1/2"','1/8" x 3/4"','1/8" x 1"','1/8" x 1_1/4"','1/8" x 1_1/2"','1/8" x 2"','3/16" x 1/2"','3/16" x 3/4"','3/16" x 1"','3/16" x 1_1/4"','3/16" x 1_1/2"','3/16" x 2"','1/4" x 1"','1/4" x 1_1/4"','1/4" x 1_1/2"','1/4" x 2"']}
+    ];
+    var koopRaw = [
+      {key:'corrroofing', name:'Corrugated Roofing', unit:'32"', items:['5ft','6ft','7ft','8ft','9ft','10ft','12ft','14ft']},
+      {key:'unpaintedflashing', name:'Unpainted Flashing', unit:'10ft', items:['4" x 4"','6" x 6"']},
+      {key:'galvtubesquare', name:'Galvanized Tubing - Square', unit:'20ft', items:['3/4"','1"','1_1/4"','1_1/2"','2"']},
+      {key:'cpurlin', name:'C-Purlin', unit:'20ft', items:['3" x 16g','4" x 16g','6" x 16g']},
+      {key:'studs', name:'Studs', unit:'10ft', items:['2_1/2" x 25g','3_5/8" x 25g']},
+      {key:'industrialfoam', name:'Industrial Foam', unit:null, items:['Inside','Outside']},
+      {key:'flatsheeting', name:'Flat Sheeting', unit:null, items:['3ft x 6ft x 26g','3ft x 6ft x 24g','4ft x 8ft x 22g','4ft x 8ft x 20g','4ft x 8ft x 16g']},
+      {key:'galvridging', name:'Galvanized Ridging', unit:'8ft', items:['18" x 26g','24" x 26g']},
+      {key:'galvtuberect', name:'Galvanized Tubing - Rectangular', unit:'20ft', items:['2" x 1"','1_1/2" x 3"']},
+      {key:'fencepipe', name:'Fence Pipe', unit:'20ft', items:['1_3/8" x 18g','1_5/8" x 18g','2" x 16g']},
+      {key:'hatchannel', name:'Hat (Furring) Channel', unit:null, items:['20ft x 20g']},
+      {key:'tracks', name:'Tracks', unit:'10ft', items:['2_1/2" x 25g','3_5/8" x 25g']},
+      {key:'otherfoam', name:'Other Foam', unit:null, items:['Corrugated','Strips']},
+      {key:'metalscrews', name:'Metal Screws', unit:null, items:['1"','2"','3"']},
+      {key:'woodscrews', name:'Wood Screws', unit:null, items:['1" Unpainted','2" Unpainted','3" Unpainted','2" Red','2" Brown','3" Red','3" Brown']}
+    ];
+    var mouldingRaw = [
+      {key:'mouldingflat', name:'Moulding - Flat', unit:null, items:['1_3/4" x 8ft','1_3/4" x 10ft','1_3/4" x 12ft']},
+      {key:'mouldingband', name:'Moulding - Band', unit:null, items:['1_3/4" x 8ft','1_3/4" x 10ft','1_3/4" x 12ft','2_3/4" x 8ft','2_3/4" x 10ft','2_3/4" x 12ft','3_3/4" x 8ft','3_3/4" x 10ft','3_3/4" x 12ft']},
+      {key:'mouldinground', name:'Moulding - Round', unit:null, items:['1/4" x 8ft','1/4" x 10ft','1/4" x 12ft']},
+      {key:'jointcompound', name:'Ready Mix Joint Compound', unit:null, items:['Easy Finish - 5 Gal','UltraFinish - 5 Gal']},
+      {key:'woodendoors', name:'Wooden Doors', unit:null, items:['1_3/8" x 28','1_3/8" x 30','1_3/8" x 32','1_3/8" x 34','1_3/8" x 36','1_3/4" x 36']},
+      {key:'doorframes', name:'Wooden Door Frames', unit:null, items:['4 Inch','6 Inch']},
+      {key:'butanetanks', name:'Butane Gas Tanks', unit:null, items:['25 Lbs','50 Lbs','100 Lbs']}
+    ];
+    var windowsRaw = [
+      {key:'aluminumwindows', name:'Aluminum Windows', unit:null, items:['24 x 21_5/16','24 x 24_9/16','30 x 21_5/16','30 x 34_7/16','30 x 47_5/8','30 x 57_1/2']},
+      {key:'screenframe', name:'Screen Frame', unit:'12.5ft', items:['White','Aluminum','Bronze']},
+      {key:'kitchensink', name:'Kitchen Sink', unit:null, items:['1 Bowl 0 Drain','2 Bowl 0 Drain','1 Bowl 1 Drain (R)','1 Bowl 1 Drain (L)','2 Bowl 1 Drain (R)','2 Bowl 1 Drain (L)','Bar Sink']},
+      {key:'toilets', name:'Toilets', unit:null, items:['S-TRAP','P-TRAP']},
+      {key:'standardbasin', name:'Standard Basin', unit:null, items:['Regular Standard','Small Standard','20 x 17']},
+      {key:'ovalbasin', name:'Oval Basin', unit:null, items:['White','Bone']},
+      {key:'chainlinkgalv', name:'Chainlink Wire (Galv)', unit:null, items:['4ft x 50\' x 66\'','5ft x 66\'','6ft x 66\'']},
+      {key:'chainlinkgreen', name:'Chainlink Wire (Green)', unit:null, items:['4ft','5ft','6ft']},
+      {key:'screenexpanded', name:'Screen Expanded Metal', unit:null, items:['1/8" x 3ft x 7ft']},
+      {key:'chickenwire', name:'Chicken Wire', unit:null, items:['4ft','5ft','6ft']},
+      {key:'squaremesh', name:'Square Mesh', unit:null, items:['1/4" x 3ft','1/4" x 4ft','1/2" x 3ft','1/2" x 4ft']},
+      {key:'emtpipe', name:'EMT Pipe', unit:null, items:['1/2" x 10ft','3/4" x 10ft']},
+      {key:'threadedrod', name:'Threaded Rod', unit:null, items:['5/16" x 3ft','5/16" x 6ft','5/16" x 10ft','3/8" x 3ft','3/8" x 6ft','3/8" x 10ft','1/2" x 3ft','1/2" x 6ft','1/2" x 10ft','5/8" x 3ft','5/8" x 6ft','5/8" x 10ft']},
+      {key:'roofingfelt', name:'Roofing Felt', unit:null, items:['#15','#30']},
+      {key:'constructionplastic', name:'Construction Plastic', unit:null, items:['2Mil','4Mil','3Mil','6Mil']}
+    ];
+    return [
+      {id:'bennys', name:'Bennys', categories: catsFor('bennys', bennysRaw)},
+      {id:'joseph_taylor', name:'Joseph & Taylor', categories: catsFor('joseph_taylor', josephRaw)},
+      {id:'koop_sheet_metal', name:'Koop Sheet Metal', categories: catsFor('koop_sheet_metal', koopRaw)},
+      {id:'lumber_rough', name:'Lumber - Rough', categories: buildLumberCategories('lumber_rough', false)},
+      {id:'lumber_treated', name:'Lumber - Treated/Curado', categories: buildLumberCategories('lumber_treated', true)},
+      {id:'moulding', name:'Moulding, Doors, Etc.', categories: catsFor('moulding', mouldingRaw)},
+      {id:'windows', name:'Windows Etc.', categories: catsFor('windows', windowsRaw)}
+    ];
   }
 
   var STORAGE_KEY = 'delmart_stock_counts_v1';
-  var CATALOG_KEY = 'delmart_stock_catalog_v1';
+  var LEGACY_CATALOG_KEY = 'delmart_stock_catalog_v1';
+  var SHEETS_KEY = 'delmart_stock_sheets_v1';
 
   function newCatalogId(prefix){
     return prefix + '_' + Date.now() + '_' + Math.random().toString(36).slice(2,7);
   }
 
-  /* ---------------- catalog (categories & items) ---------------- */
-  function loadCatalog(){
+  /* ---------------- sheets (each sheet has its own categories & items) ---------------- */
+  function loadSheets(){
     try{
-      var raw = localStorage.getItem(CATALOG_KEY);
+      var raw = localStorage.getItem(SHEETS_KEY);
       if(raw){
         var parsed = JSON.parse(raw);
-        if(Array.isArray(parsed)) return parsed;
+        if(Array.isArray(parsed) && parsed.length) return parsed;
       }
     }catch(e){}
-    return buildDefaultCategories();
+    var sheets = buildDefaultSheets();
+    try{
+      var legacyRaw = localStorage.getItem(LEGACY_CATALOG_KEY);
+      if(legacyRaw){
+        var legacyCategories = JSON.parse(legacyRaw);
+        if(Array.isArray(legacyCategories) && legacyCategories.length){
+          var bennysSheet = sheets.filter(function(s){ return s.id === 'bennys'; })[0];
+          if(bennysSheet) bennysSheet.categories = legacyCategories;
+        }
+      }
+    }catch(e){}
+    return sheets;
   }
 
-  var CATEGORIES = loadCatalog();
+  var SHEETS = loadSheets();
+  var DEFAULT_SHEET_ID = (SHEETS[0] && SHEETS[0].id) || 'bennys';
 
-  function saveCatalog(){
-    try{ localStorage.setItem(CATALOG_KEY, JSON.stringify(CATEGORIES)); }
+  function saveSheets(){
+    try{ localStorage.setItem(SHEETS_KEY, JSON.stringify(SHEETS)); }
     catch(e){ showToast('Could not save item list'); }
   }
-  saveCatalog();
+  saveSheets();
+
+  function findSheet(sheetId){
+    return SHEETS.filter(function(s){ return s.id === sheetId; })[0];
+  }
+
+  var CATEGORIES;
+  function saveCatalog(){
+    var sheet = activeSheet();
+    if(sheet) sheet.categories = CATEGORIES;
+    saveSheets();
+  }
 
   function getTotalItems(){
     return CATEGORIES.reduce(function(n,c){ return n + c.items.length; }, 0);
+  }
+  function totalItemsForSheet(sheetId){
+    var sheet = findSheet(sheetId);
+    if(!sheet) return 0;
+    return sheet.categories.reduce(function(n,c){ return n + c.items.length; }, 0);
   }
   function findCategory(catId){
     return CATEGORIES.filter(function(c){ return c.id === catId; })[0];
@@ -470,26 +597,63 @@
   function newId(){
     return 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2,7);
   }
-  function makeRecord(date, store, countedBy){
-    return {id:newId(), date:date||todayStr(), store:store||'Bennys', countedBy:countedBy||'', items:{}, orders:{}, updatedAt:Date.now()};
+  function makeRecord(date, store, countedBy, sheetId){
+    return {id:newId(), date:date||todayStr(), store:store||'', countedBy:countedBy||'', sheetId:sheetId, items:{}, orders:{}, updatedAt:Date.now()};
   }
 
   var state = loadStore();
   if(!state || !state.records || !Object.keys(state.records).length){
-    var first = makeRecord();
-    state = {records:{}, activeId:first.id};
+    var firstSheet = findSheet(DEFAULT_SHEET_ID);
+    var first = makeRecord(todayStr(), firstSheet ? firstSheet.name : '', '', DEFAULT_SHEET_ID);
+    state = {records:{}, activeId:first.id, activeSheetId:DEFAULT_SHEET_ID, recordBySheet:{}};
     state.records[first.id] = first;
+    state.recordBySheet[DEFAULT_SHEET_ID] = first.id;
     saveStore();
   } else {
+    if(!state.activeSheetId) state.activeSheetId = DEFAULT_SHEET_ID;
+    if(!state.recordBySheet || typeof state.recordBySheet !== 'object') state.recordBySheet = {};
     Object.values(state.records).forEach(function(rec){
       if(typeof rec.countedBy !== 'string') rec.countedBy = '';
       if(!rec.orders || typeof rec.orders !== 'object') rec.orders = {};
+      if(!rec.sheetId) rec.sheetId = DEFAULT_SHEET_ID;
     });
+    if(!state.recordBySheet[state.activeSheetId] || !state.records[state.recordBySheet[state.activeSheetId]]){
+      state.recordBySheet[state.activeSheetId] = state.activeId;
+    }
+    saveStore();
   }
   function activeRecord(){ return state.records[state.activeId]; }
+  function activeSheet(){ return findSheet(state.activeSheetId) || SHEETS[0]; }
+  CATEGORIES = activeSheet().categories;
+
+  function ensureRecordForSheet(sheetId, carryCountedBy){
+    var existingId = state.recordBySheet[sheetId];
+    if(existingId && state.records[existingId]) return existingId;
+    var sheet = findSheet(sheetId);
+    var rec = makeRecord(todayStr(), sheet ? sheet.name : '', carryCountedBy||'', sheetId);
+    state.records[rec.id] = rec;
+    state.recordBySheet[sheetId] = rec.id;
+    return rec.id;
+  }
+
+  function switchToSheet(sheetId){
+    var sheet = findSheet(sheetId);
+    if(!sheet) return;
+    var prevRec = activeRecord();
+    var carryCountedBy = prevRec ? prevRec.countedBy : '';
+    state.activeSheetId = sheetId;
+    CATEGORIES = sheet.categories;
+    var recId = ensureRecordForSheet(sheetId, carryCountedBy);
+    state.activeId = recId;
+    state.recordBySheet[sheetId] = recId;
+    saveStore();
+    rebuildEverything();
+    if(sheetSelect) sheetSelect.value = sheetId;
+  }
 
   /* ---------------- dom refs ---------------- */
   var rootEl = document.getElementById('categoriesRoot');
+  var sheetSelect = document.getElementById('sheetSelect');
   var dateInput = document.getElementById('dateInput');
   var storeInput = document.getElementById('storeInput');
   var countedByInput = document.getElementById('countedByInput');
@@ -606,7 +770,19 @@
     toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 2200);
   }
 
+  /* ---------------- sheet switcher ---------------- */
+  function populateSheetSelect(){
+    sheetSelect.innerHTML = SHEETS.map(function(s){
+      return '<option value="'+s.id+'">'+escapeHtml(s.name)+'</option>';
+    }).join('');
+    sheetSelect.value = state.activeSheetId;
+  }
+  sheetSelect.addEventListener('change', function(){
+    switchToSheet(sheetSelect.value);
+  });
+
   /* ---------------- init ---------------- */
+  populateSheetSelect();
   buildCategoriesDOM();
   fillFormFromRecord();
 
@@ -652,7 +828,7 @@
     saveStore();
   });
   storeInput.addEventListener('input', function(){
-    activeRecord().store = storeInput.value || 'Bennys';
+    activeRecord().store = storeInput.value || activeSheet().name;
     activeRecord().updatedAt = Date.now();
     saveStore();
   });
@@ -666,9 +842,10 @@
   document.getElementById('newCountBtn').addEventListener('click', function(){
     var prevStore = activeRecord().store;
     var prevCountedBy = activeRecord().countedBy;
-    var rec = makeRecord(todayStr(), prevStore, prevCountedBy);
+    var rec = makeRecord(todayStr(), prevStore, prevCountedBy, state.activeSheetId);
     state.records[rec.id] = rec;
     state.activeId = rec.id;
+    state.recordBySheet[state.activeSheetId] = rec.id;
     saveStore();
     fillFormFromRecord();
     document.querySelectorAll('details.category').forEach(function(d,i){ d.open = (i===0); });
@@ -726,12 +903,13 @@
     return v;
   }
   function recordToRows(rec){
+    var sheet = findSheet(rec.sheetId) || activeSheet();
     var rows = [];
-    CATEGORIES.forEach(function(cat){
+    sheet.categories.forEach(function(cat){
       cat.items.forEach(function(item){
         var qv = rec.items[item.id];
         var ov = rec.orders[item.id];
-        rows.push([rec.date, rec.store, rec.countedBy||'', cat.name, item.name, (qv===undefined?'':qv), (ov===undefined?'':ov)]);
+        rows.push([rec.date, sheet.name, rec.store, rec.countedBy||'', cat.name, item.name, (qv===undefined?'':qv), (ov===undefined?'':ov)]);
       });
     });
     return rows;
@@ -749,7 +927,7 @@
     document.body.appendChild(a); a.click();
     setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); }, 100);
   }
-  var CSV_HEADER = ['Date','Store','Counted By','Category','Item','Quantity Counted','Suggested Order Qty'];
+  var CSV_HEADER = ['Date','Sheet','Store','Counted By','Category','Item','Quantity Counted','Suggested Order Qty'];
 
   document.getElementById('exportBtn').addEventListener('click', function(){
     var rec = activeRecord();
@@ -800,16 +978,17 @@
 
   function renderRecordsList(){
     var recs = Object.values(state.records).sort(function(a,b){ return b.updatedAt - a.updatedAt; });
-    var total = getTotalItems();
     var html = '';
     recs.forEach(function(rec){
       var counted = 0;
       Object.keys(rec.items).forEach(function(k){ if(rec.items[k] !== '') counted++; });
+      var sheet = findSheet(rec.sheetId) || activeSheet();
+      var total = totalItemsForSheet(rec.sheetId);
       var isActive = rec.id === state.activeId;
       html += '<div class="record-card'+(isActive?' active':'')+'" data-id="'+rec.id+'">';
       html += '<div class="record-info">';
       html += '<div class="record-date">'+escapeHtml(rec.date)+'</div>';
-      html += '<div class="record-store">'+escapeHtml(rec.store)+(rec.countedBy ? ' · Counted by '+escapeHtml(rec.countedBy) : '')+'</div>';
+      html += '<div class="record-store">'+escapeHtml(sheet.name)+' · '+escapeHtml(rec.store)+(rec.countedBy ? ' · Counted by '+escapeHtml(rec.countedBy) : '')+'</div>';
       html += '<div class="record-progress">'+counted+' / '+total+' items counted</div>';
       html += '</div>';
       html += '<div class="record-actions">';
@@ -838,11 +1017,17 @@
     var deleteBtn = e.target.closest('[data-delete]');
 
     if(openBtn){
-      state.activeId = openBtn.getAttribute('data-open');
+      var openId = openBtn.getAttribute('data-open');
+      var openRec = state.records[openId];
+      state.activeSheetId = openRec.sheetId;
+      state.recordBySheet[openRec.sheetId] = openId;
+      state.activeId = openId;
+      CATEGORIES = activeSheet().categories;
       saveStore();
-      fillFormFromRecord();
+      sheetSelect.value = openRec.sheetId;
+      rebuildEverything();
       historyOverlay.classList.add('hidden');
-      showToast('Switched to '+activeRecord().date+' count');
+      showToast('Switched to '+activeRecord().date+' count ('+activeSheet().name+')');
       return;
     }
     if(exportBtn){
@@ -857,10 +1042,15 @@
       var rec2 = state.records[id];
       if(!confirm('Delete the '+rec2.date+' count for '+rec2.store+'? This cannot be undone.')) return;
       delete state.records[id];
+      Object.keys(state.recordBySheet).forEach(function(sid){
+        if(state.recordBySheet[sid] === id) delete state.recordBySheet[sid];
+      });
       if(state.activeId === id){
-        var remaining = Object.values(state.records).sort(function(a,b){return b.updatedAt-a.updatedAt;});
-        if(remaining.length){ state.activeId = remaining[0].id; }
-        else { var nrec = makeRecord(); state.records[nrec.id]=nrec; state.activeId = nrec.id; }
+        var sheetId = rec2.sheetId;
+        var remaining = Object.values(state.records).filter(function(r){ return r.sheetId === sheetId; })
+          .sort(function(a,b){return b.updatedAt-a.updatedAt;});
+        if(remaining.length){ state.activeId = remaining[0].id; state.recordBySheet[sheetId] = remaining[0].id; }
+        else { state.activeId = ensureRecordForSheet(sheetId, ''); }
         fillFormFromRecord();
       }
       saveStore();
@@ -901,6 +1091,7 @@
   }
 
   document.getElementById('editItemsBtn').addEventListener('click', function(){
+    document.getElementById('catalogPanelTitle').textContent = 'Edit items — ' + activeSheet().name;
     renderCatalogEditor();
     catalogOverlay.classList.remove('hidden');
   });
