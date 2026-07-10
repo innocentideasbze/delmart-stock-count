@@ -1,5 +1,5 @@
 // Bump this on every deploy that changes index.html/manifest/icons to force clients to refresh the cache.
-const CACHE_NAME = 'delmart-stock-count-v2';
+const CACHE_NAME = 'delmart-stock-count-v3';
 
 const APP_SHELL = [
   './',
@@ -7,7 +7,9 @@ const APP_SHELL = [
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
-  './icons/apple-touch-icon.png'
+  './icons/icon-512-maskable.png',
+  './icons/apple-touch-icon.png',
+  './icons/logo.png'
 ];
 
 self.addEventListener('install', function(event){
