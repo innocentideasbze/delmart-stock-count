@@ -1,5 +1,5 @@
 // Bump this on every deploy that changes index.html/manifest/icons to force clients to refresh the cache.
-const CACHE_NAME = 'delmart-stock-count-v4';
+const CACHE_NAME = 'delmart-stock-count-v5';
 
 const APP_SHELL = [
   './',

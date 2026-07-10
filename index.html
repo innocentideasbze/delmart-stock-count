@@ -64,22 +64,26 @@
     font-size:calc(9.5px * var(--fs-scale));font-weight:700;color:var(--ink);
   }
 
-  .meta-row{display:grid;grid-template-columns:repeat(3, 1fr);gap:14px 8px;margin-top:10px;}
-  .meta-row.sheet-row{grid-template-columns:1fr;}
+  .meta-row{display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:14px 8px;margin-top:10px;}
+  .meta-row.sheet-row{grid-template-columns:minmax(0, 1fr);}
   .field{min-width:0;}
   .field label{
     display:block;font-size:calc(10px * var(--fs-scale));font-weight:700;letter-spacing:.07em;text-transform:uppercase;
     color:var(--ink-soft);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   }
   .field input[type="date"], .field input[type="text"], .field select{
-    width:100%;border:1px solid var(--line-strong);background:var(--card);
-    border-radius:var(--radius-sm);padding:8px 9px;font-size:calc(14.5px * var(--fs-scale));color:var(--ink);
-    font-family:inherit;box-sizing:border-box;
+    display:block;width:100%;min-width:0;max-width:100%;height:38px;border:1px solid var(--line-strong);background:var(--card);
+    border-radius:var(--radius-sm);padding:0 9px;font-size:calc(14.5px * var(--fs-scale));color:var(--ink);
+    font-family:inherit;box-sizing:border-box;-webkit-appearance:none;appearance:none;
   }
   .field input:focus, .field select:focus{outline:2px solid var(--red);outline-offset:1px;}
   .sheet-field select{font-weight:700;}
+  .ref-line{
+    font-size:calc(11px * var(--fs-scale));color:var(--ink-soft);margin-top:7px;font-weight:700;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
   @media (max-width:480px){
-    .meta-row{grid-template-columns:repeat(2, 1fr);}
+    .meta-row{grid-template-columns:repeat(2, minmax(0, 1fr));}
   }
 
   .action-row{display:flex;gap:7px;margin-top:8px;flex-wrap:wrap;}
@@ -341,6 +345,8 @@
         <select id="sheetSelect"></select>
       </div>
     </div>
+
+    <div class="ref-line" id="refLine">Reference: —</div>
 
     <div class="meta-row">
       <div class="field">
@@ -671,26 +677,34 @@
     return 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2,7);
   }
   function makeRecord(date, store, countedBy, sheetId){
-    return {id:newId(), date:date||todayStr(), store:store||'', countedBy:countedBy||'', sheetId:sheetId, items:{}, orders:{}, finalized:false, finalizedAt:null, updatedAt:Date.now()};
+    return {id:newId(), date:date||todayStr(), store:store||'', countedBy:countedBy||'', sheetId:sheetId, items:{}, orders:{}, finalized:false, finalizedAt:null, reference:'', updatedAt:Date.now()};
+  }
+  function assignReference(rec){
+    if(typeof state.nextRefSeq !== 'number') state.nextRefSeq = 1;
+    var seq = state.nextRefSeq++;
+    return rec.date.replace(/-/g,'') + '-' + String(seq).padStart(3,'0');
   }
 
   var state = loadStore();
   if(!state || !state.records || !Object.keys(state.records).length){
     var firstSheet = findSheet(DEFAULT_SHEET_ID);
     var first = makeRecord(todayStr(), firstSheet ? firstSheet.name : '', '', DEFAULT_SHEET_ID);
-    state = {records:{}, activeId:first.id, activeSheetId:DEFAULT_SHEET_ID, recordBySheet:{}};
+    state = {records:{}, activeId:first.id, activeSheetId:DEFAULT_SHEET_ID, recordBySheet:{}, nextRefSeq:1};
+    first.reference = assignReference(first);
     state.records[first.id] = first;
     state.recordBySheet[DEFAULT_SHEET_ID] = first.id;
     saveStore();
   } else {
     if(!state.activeSheetId) state.activeSheetId = DEFAULT_SHEET_ID;
     if(!state.recordBySheet || typeof state.recordBySheet !== 'object') state.recordBySheet = {};
-    Object.values(state.records).forEach(function(rec){
+    if(typeof state.nextRefSeq !== 'number') state.nextRefSeq = 1;
+    Object.values(state.records).sort(function(a,b){ return a.updatedAt - b.updatedAt; }).forEach(function(rec){
       if(typeof rec.countedBy !== 'string') rec.countedBy = '';
       if(!rec.orders || typeof rec.orders !== 'object') rec.orders = {};
       if(!rec.sheetId) rec.sheetId = DEFAULT_SHEET_ID;
       if(typeof rec.finalized !== 'boolean') rec.finalized = false;
       if(rec.finalizedAt === undefined) rec.finalizedAt = null;
+      if(!rec.reference) rec.reference = assignReference(rec);
     });
     if(!state.recordBySheet[state.activeSheetId] || !state.records[state.recordBySheet[state.activeSheetId]]){
       state.recordBySheet[state.activeSheetId] = state.activeId;
@@ -706,6 +720,7 @@
     if(existingId && state.records[existingId]) return existingId;
     var sheet = findSheet(sheetId);
     var rec = makeRecord(todayStr(), sheet ? sheet.name : '', carryCountedBy||'', sheetId);
+    rec.reference = assignReference(rec);
     state.records[rec.id] = rec;
     state.recordBySheet[sheetId] = rec.id;
     return rec.id;
@@ -737,6 +752,7 @@
   var toggleAllBtn = document.getElementById('toggleAllBtn');
   var dialFill = document.getElementById('dialFill');
   var dialLabel = document.getElementById('dialLabel');
+  var refLine = document.getElementById('refLine');
   var finalizedBanner = document.getElementById('finalizedBanner');
   var finalizedBannerText = document.getElementById('finalizedBannerText');
   var finalizeBtn = document.getElementById('finalizeBtn');
@@ -796,6 +812,7 @@
     dateInput.value = rec.date;
     storeInput.value = rec.store;
     countedByInput.value = rec.countedBy || '';
+    refLine.textContent = 'Reference: ' + (rec.reference || '—');
     rootEl.querySelectorAll('.qty-input').forEach(function(inp){
       var id = inp.getAttribute('data-item');
       var v = rec.items[id];
@@ -946,6 +963,7 @@
     var prevStore = activeRecord().store;
     var prevCountedBy = activeRecord().countedBy;
     var rec = makeRecord(todayStr(), prevStore, prevCountedBy, state.activeSheetId);
+    rec.reference = assignReference(rec);
     state.records[rec.id] = rec;
     state.activeId = rec.id;
     state.recordBySheet[state.activeSheetId] = rec.id;
@@ -1069,7 +1087,19 @@
         var ordered = ov !== undefined && ov !== '';
         if(mode === 'counted' && !counted) return;
         if(mode === 'ordered' && !ordered) return;
-        rows.push([rec.date, sheet.name, rec.store, rec.countedBy||'', cat.name, item.name, (counted?qv:''), (ordered?ov:'')]);
+        rows.push([rec.date, rec.reference||'', sheet.name, rec.store, rec.countedBy||'', cat.name, item.name, (counted?qv:''), (ordered?ov:'')]);
+      });
+    });
+    return rows;
+  }
+  function recordToOrderRows(rec){
+    var sheet = findSheet(rec.sheetId) || activeSheet();
+    var rows = [];
+    sheet.categories.forEach(function(cat){
+      cat.items.forEach(function(item){
+        var ov = rec.orders[item.id];
+        if(ov === undefined || ov === '') return;
+        rows.push([rec.reference||'', rec.date, rec.store, cat.name, item.name, ov]);
       });
     });
     return rows;
@@ -1087,7 +1117,8 @@
     document.body.appendChild(a); a.click();
     setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); }, 100);
   }
-  var CSV_HEADER = ['Date','Sheet','Store','Counted By','Category','Item','Quantity Counted','Suggested Order Qty'];
+  var CSV_HEADER = ['Date','Reference','Sheet','Store','Counted By','Category','Item','Quantity Counted','Suggested Order Qty'];
+  var ORDER_CSV_HEADER = ['Reference','Date','Store','Category','Item','Order Qty'];
 
   /* ---------------- PDF export (hand-rolled, no external libraries) ---------------- */
   var PDF_PAGE_W = 612, PDF_PAGE_H = 792, PDF_MARGIN = 36;
@@ -1193,16 +1224,24 @@
 
   var PDF_COL_HEADER = ['Category', 'Item', 'Counted', 'Order Qty'];
   var PDF_COL_WIDTHS = [26, 30, 10, 10];
+  var PDF_ORDER_COL_HEADER = ['Category', 'Item', 'Order Qty'];
+  var PDF_ORDER_COL_WIDTHS = [30, 36, 12];
 
   function rowsToPdfCols(rows){
-    // rows come from recordToRows(): [date, sheet, store, countedBy, category, item, qty, order]
-    return rows.map(function(r){ return [r[4], r[5], r[6], r[7]]; });
+    // rows come from recordToRows(): [date, reference, sheet, store, countedBy, category, item, qty, order]
+    return rows.map(function(r){ return [r[5], r[6], r[7], r[8]]; });
   }
   function buildPdfForRecord(rec, mode, label){
     var sheet = findSheet(rec.sheetId) || activeSheet();
-    var rows = recordToRows(rec, mode);
     var title = 'DEL MART — ' + label;
-    var metaLine = 'Sheet: '+sheet.name+'   Store: '+rec.store+'   Date: '+rec.date+(rec.countedBy ? '   Counted by: '+rec.countedBy : '');
+    if(mode === 'ordered'){
+      // Order output is meant to go to a vendor: no internal counted value or sheet name, just the order itself.
+      var orderRows = recordToOrderRows(rec).map(function(r){ return [r[3], r[4], r[5]]; });
+      var metaLine = 'Ref: '+(rec.reference||'')+'   Store: '+rec.store+'   Date: '+rec.date;
+      return buildPdfBlob(title, metaLine, PDF_ORDER_COL_HEADER, PDF_ORDER_COL_WIDTHS, orderRows);
+    }
+    var rows = recordToRows(rec, mode);
+    var metaLine = 'Ref: '+(rec.reference||'')+'   Sheet: '+sheet.name+'   Store: '+rec.store+'   Date: '+rec.date+(rec.countedBy ? '   Counted by: '+rec.countedBy : '');
     return buildPdfBlob(title, metaLine, PDF_COL_HEADER, PDF_COL_WIDTHS, rowsToPdfCols(rows));
   }
   function downloadBlob(filename, blob){
@@ -1230,19 +1269,20 @@
     }
   }
 
-  function shareOrDownloadCsv(filename, rows, shareTitle, shareText){
-    var blob = new Blob([buildCsvString(CSV_HEADER, rows)], {type:'text/csv;charset=utf-8;'});
+  function shareOrDownloadCsv(filename, header, rows, shareTitle, shareText){
+    var blob = new Blob([buildCsvString(header, rows)], {type:'text/csv;charset=utf-8;'});
     shareOrDownloadBlob(filename, blob, 'text/csv', shareTitle, shareText);
   }
 
   document.getElementById('exportAllBtn').addEventListener('click', function(){
     var mode = document.getElementById('exportAllMode').value;
+    var header = mode === 'ordered' ? ORDER_CSV_HEADER : CSV_HEADER;
     var allRows = [];
     Object.values(state.records).sort(function(a,b){return (a.date>b.date)?-1:1;}).forEach(function(rec){
-      allRows = allRows.concat(recordToRows(rec, mode));
+      allRows = allRows.concat(mode === 'ordered' ? recordToOrderRows(rec) : recordToRows(rec, mode));
     });
     var fileTag = mode === 'counted' ? '-counted' : (mode === 'ordered' ? '-order' : '');
-    downloadCsv('stock-counts-all'+fileTag+'.csv', CSV_HEADER, allRows);
+    downloadCsv('stock-counts-all'+fileTag+'.csv', header, allRows);
     showToast('All counts exported');
   });
 
@@ -1252,7 +1292,7 @@
   var EXPORT_VARIANTS = [
     {mode:'all', label:'Full Count', hint:'All items, counted and uncounted', fileTag:''},
     {mode:'counted', label:'Counted Items Only', hint:'Only items with an entered quantity (including zero)', fileTag:'-counted'},
-    {mode:'ordered', label:'Order List', hint:'Only items with an order quantity — for the purchasing officer', fileTag:'-order'}
+    {mode:'ordered', label:'Order List', hint:'Category, Item & Order Qty only — ready to send to a vendor', fileTag:'-order'}
   ];
 
   function renderExportList(){
@@ -1295,19 +1335,21 @@
     var safeStore = (rec.store||'store').replace(/[^a-z0-9]+/gi,'-');
     var shareTitle = variant.label+' — '+rec.store+' ('+rec.date+')';
     var shareText = variant.label+' for '+rec.store+' on '+rec.date;
+    var fileBase = 'stock-count-'+safeStore+variant.fileTag+'-'+(rec.reference||rec.date);
 
     if(fmt === 'csv'){
-      var rows = recordToRows(rec, mode);
-      var filename = 'stock-count-'+safeStore+variant.fileTag+'-'+rec.date+'.csv';
+      var header = mode === 'ordered' ? ORDER_CSV_HEADER : CSV_HEADER;
+      var rows = mode === 'ordered' ? recordToOrderRows(rec) : recordToRows(rec, mode);
+      var filename = fileBase+'.csv';
       if(isDownload){
-        downloadCsv(filename, CSV_HEADER, rows);
+        downloadCsv(filename, header, rows);
         showToast('CSV exported');
       } else {
-        shareOrDownloadCsv(filename, rows, shareTitle, shareText);
+        shareOrDownloadCsv(filename, header, rows, shareTitle, shareText);
       }
     } else {
       var pdfBlob = buildPdfForRecord(rec, mode, variant.label);
-      var pdfFilename = 'stock-count-'+safeStore+variant.fileTag+'-'+rec.date+'.pdf';
+      var pdfFilename = fileBase+'.pdf';
       if(isDownload){
         downloadBlob(pdfFilename, pdfBlob);
         showToast('PDF exported');
@@ -1333,7 +1375,7 @@
       html += '<div class="record-card'+(isActive?' active':'')+'" data-id="'+rec.id+'">';
       html += '<div class="record-info">';
       html += '<div class="record-date">'+escapeHtml(rec.date)+(rec.finalized ? ' <span class="finalized-tag">✓ Finalized</span>' : '')+'</div>';
-      html += '<div class="record-store">'+escapeHtml(sheet.name)+' · '+escapeHtml(rec.store)+(rec.countedBy ? ' · Counted by '+escapeHtml(rec.countedBy) : '')+'</div>';
+      html += '<div class="record-store">'+escapeHtml(rec.reference||'')+' · '+escapeHtml(sheet.name)+' · '+escapeHtml(rec.store)+(rec.countedBy ? ' · Counted by '+escapeHtml(rec.countedBy) : '')+'</div>';
       html += '<div class="record-progress">'+counted+' / '+total+' items counted</div>';
       html += '</div>';
       html += '<div class="record-actions">';
