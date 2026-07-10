@@ -29,6 +29,7 @@
     --shadow:0 1px 2px rgba(35,31,26,.06), 0 6px 18px rgba(35,31,26,.07);
     --safe-top:env(safe-area-inset-top,0px);
     --safe-bottom:env(safe-area-inset-bottom,0px);
+    --fs-scale:1;
   }
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;}
@@ -52,7 +53,7 @@
   .brand-row{display:flex;align-items:center;gap:10px;}
   .header-logo{height:34px;width:auto;flex:0 0 auto;display:block;}
   .brand-text{display:flex;flex-direction:column;line-height:1;justify-content:center;}
-  .brand-text .tagline{font-size:10px;letter-spacing:.12em;color:var(--ink-soft);text-transform:uppercase;}
+  .brand-text .tagline{font-size:calc(10px * var(--fs-scale));letter-spacing:.12em;color:var(--ink-soft);text-transform:uppercase;}
   .dial-wrap{margin-left:auto;position:relative;width:46px;height:46px;flex:0 0 auto;}
   .dial-wrap svg{transform:rotate(-90deg);}
   .dial-track{fill:none;stroke:var(--line);stroke-width:6;}
@@ -60,19 +61,19 @@
   .dial-label{
     position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
     font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-    font-size:10.5px;font-weight:700;color:var(--ink);
+    font-size:calc(9.5px * var(--fs-scale));font-weight:700;color:var(--ink);
   }
 
   .meta-row{display:grid;grid-template-columns:repeat(3, 1fr);gap:14px 8px;margin-top:10px;}
   .meta-row.sheet-row{grid-template-columns:1fr;}
   .field{min-width:0;}
   .field label{
-    display:block;font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
+    display:block;font-size:calc(10px * var(--fs-scale));font-weight:700;letter-spacing:.07em;text-transform:uppercase;
     color:var(--ink-soft);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   }
   .field input[type="date"], .field input[type="text"], .field select{
     width:100%;border:1px solid var(--line-strong);background:var(--card);
-    border-radius:var(--radius-sm);padding:8px 9px;font-size:14.5px;color:var(--ink);
+    border-radius:var(--radius-sm);padding:8px 9px;font-size:calc(14.5px * var(--fs-scale));color:var(--ink);
     font-family:inherit;box-sizing:border-box;
   }
   .field input:focus, .field select:focus{outline:2px solid var(--red);outline-offset:1px;}
@@ -84,7 +85,7 @@
   .action-row{display:flex;gap:7px;margin-top:8px;flex-wrap:wrap;}
   .btn{
     appearance:none;border:none;border-radius:var(--radius-sm);
-    font-weight:700;font-size:12.5px;letter-spacing:.01em;
+    font-weight:700;font-size:calc(12.5px * var(--fs-scale));letter-spacing:.01em;
     padding:8px 8px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;
     font-family:inherit;flex:1 1 auto;min-width:0;white-space:nowrap;
   }
@@ -100,7 +101,7 @@
   .search-row{margin-top:9px;position:relative;}
   .search-row input{
     width:100%;border:1px solid var(--line-strong);background:var(--card);
-    border-radius:var(--radius-sm);padding:9px 12px 9px 34px;font-size:14.5px;color:var(--ink);
+    border-radius:var(--radius-sm);padding:9px 12px 9px 34px;font-size:calc(14.5px * var(--fs-scale));color:var(--ink);
     font-family:inherit;
   }
   .search-row input:focus{outline:2px solid var(--red);outline-offset:1px;}
@@ -112,21 +113,32 @@
     background:none;border:none;color:var(--ink-soft);font-size:18px;line-height:1;padding:4px;cursor:pointer;display:none;
   }
 
-  .toolbar-row{display:flex;justify-content:space-between;align-items:center;margin-top:8px;}
-  .toolbar-row .hint{font-size:11px;color:var(--ink-soft);}
+  .toolbar-row{display:flex;justify-content:space-between;align-items:center;margin-top:8px;flex-wrap:wrap;gap:8px;}
+  .toolbar-row .hint{font-size:calc(11px * var(--fs-scale));color:var(--ink-soft);}
   .toolbar-row .link-btn{
-    background:none;border:none;color:var(--red-dark);font-weight:700;font-size:12px;cursor:pointer;padding:4px 0;
+    background:none;border:none;color:var(--red-dark);font-weight:700;font-size:calc(12px * var(--fs-scale));cursor:pointer;padding:4px 0;
     font-family:inherit;
   }
+  .toolbar-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+  .text-size-toggle{display:flex;align-items:center;border:1px solid var(--line-strong);border-radius:999px;overflow:hidden;}
+  .ts-btn{
+    background:var(--card);border:none;color:var(--ink-soft);font-weight:700;font-family:inherit;
+    cursor:pointer;padding:3px 9px;line-height:1;
+  }
+  .ts-btn:not(:last-child){border-right:1px solid var(--line-strong);}
+  .ts-btn.active{background:var(--red);color:#fff;}
+  .ts-btn-sm{font-size:11px;}
+  .ts-btn-md{font-size:13px;}
+  .ts-btn-lg{font-size:15px;}
 
   .finalized-banner{
     margin-top:8px;padding:9px 12px;border-radius:var(--radius-sm);
     background:var(--green-soft);border:1px solid var(--green);color:var(--green);
-    font-size:12.5px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px;
+    font-size:calc(12.5px * var(--fs-scale));font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px;
   }
   .finalized-banner button{
     background:none;border:1px solid var(--green);color:var(--green);border-radius:999px;
-    font-weight:700;font-size:11.5px;padding:4px 10px;cursor:pointer;font-family:inherit;flex:0 0 auto;
+    font-weight:700;font-size:calc(11.5px * var(--fs-scale));padding:4px 10px;cursor:pointer;font-family:inherit;flex:0 0 auto;
   }
   .btn-ghost.is-finalized{background:var(--green-soft);color:var(--green);border-color:var(--green);}
   .qty-input:disabled, .order-input:disabled, .stepper:disabled,
@@ -148,11 +160,11 @@
   .chev{width:15px;height:15px;flex:0 0 auto;color:var(--ink-soft);transition:transform .2s ease;}
   details[open] .chev{transform:rotate(90deg);}
   .cat-title-block{flex:1;min-width:0;}
-  .cat-name{font-size:14.5px;font-weight:800;letter-spacing:.01em;color:var(--ink);}
-  .cat-unit{font-size:11px;color:var(--ink-soft);margin-top:1px;}
+  .cat-name{font-size:calc(14.5px * var(--fs-scale));font-weight:800;letter-spacing:.01em;color:var(--ink);}
+  .cat-unit{font-size:calc(11px * var(--fs-scale));color:var(--ink-soft);margin-top:1px;}
   .cat-badge{
     flex:0 0 auto;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-    font-size:12px;font-weight:700;color:var(--ink-soft);
+    font-size:calc(12px * var(--fs-scale));font-weight:700;color:var(--ink-soft);
     background:var(--paper);border:1px solid var(--line-strong);border-radius:999px;padding:2px 8px;
   }
   .cat-badge.done{background:var(--green-soft);color:var(--green);border-color:var(--green);}
@@ -163,10 +175,10 @@
   }
   .col-header-spacer{flex:1;min-width:0;}
   .col-header{
-    width:112px;text-align:center;font-size:9.5px;font-weight:700;letter-spacing:.07em;
+    width:calc(112px * var(--fs-scale));text-align:center;font-size:calc(9.5px * var(--fs-scale));font-weight:700;letter-spacing:.07em;
     text-transform:uppercase;color:var(--ink-soft);flex:0 0 auto;
   }
-  .col-header.order-col{width:46px;color:var(--amber);}
+  .col-header.order-col{width:calc(46px * var(--fs-scale));color:var(--amber);}
 
   .item-list{border-top:1px solid var(--line);}
   .item-row{
@@ -175,25 +187,25 @@
   .item-row[data-hidden="true"]{display:none;}
   .item-row:last-child{border-bottom:none;}
   .item-row.has-value{background:#FCFAF4;}
-  .item-name{flex:1;min-width:0;font-size:14px;color:var(--ink);}
-  .qty-controls{display:flex;align-items:center;gap:5px;flex:0 0 auto;width:112px;justify-content:center;}
+  .item-name{flex:1;min-width:0;font-size:calc(14px * var(--fs-scale));color:var(--ink);}
+  .qty-controls{display:flex;align-items:center;gap:5px;flex:0 0 auto;width:calc(112px * var(--fs-scale));justify-content:center;}
   .stepper{
-    width:26px;height:26px;border-radius:999px;border:1px solid var(--line-strong);background:var(--paper);
-    color:var(--ink);font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;
+    width:calc(26px * var(--fs-scale));height:calc(26px * var(--fs-scale));border-radius:999px;border:1px solid var(--line-strong);background:var(--paper);
+    color:var(--ink);font-size:calc(16px * var(--fs-scale));font-weight:700;display:flex;align-items:center;justify-content:center;
     cursor:pointer;padding:0;flex:0 0 auto;
   }
   .stepper:active{background:var(--line);}
   .qty-input{
-    width:46px;text-align:center;border:1px solid var(--line-strong);border-radius:var(--radius-sm);
-    padding:6px 2px;font-size:14px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    width:calc(46px * var(--fs-scale));text-align:center;border:1px solid var(--line-strong);border-radius:var(--radius-sm);
+    padding:6px 2px;font-size:calc(14px * var(--fs-scale));font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
     font-weight:700;color:var(--ink);background:#fff;flex:0 0 auto;
   }
   .qty-input:focus{outline:2px solid var(--red);outline-offset:1px;}
   .qty-input::-webkit-inner-spin-button,.qty-input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0;}
 
   .order-input{
-    width:46px;text-align:center;border:1px solid var(--line-strong);border-radius:var(--radius-sm);
-    padding:6px 2px;font-size:14px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    width:calc(46px * var(--fs-scale));text-align:center;border:1px solid var(--line-strong);border-radius:var(--radius-sm);
+    padding:6px 2px;font-size:calc(14px * var(--fs-scale));font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
     font-weight:700;color:var(--ink);background:#fff;flex:0 0 auto;
   }
   .order-input:focus{outline:2px solid var(--amber);outline-offset:1px;}
@@ -201,11 +213,11 @@
   .order-input::-webkit-inner-spin-button,.order-input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0;}
 
   .empty-state{
-    text-align:center;padding:32px 20px;color:var(--ink-soft);font-size:13.5px;
+    text-align:center;padding:32px 20px;color:var(--ink-soft);font-size:calc(13.5px * var(--fs-scale));
   }
 
   footer.note{
-    text-align:center;font-size:11px;color:var(--ink-soft);padding:16px 20px 6px;
+    text-align:center;font-size:calc(11px * var(--fs-scale));color:var(--ink-soft);padding:16px 20px 6px;
   }
 
   /* ---------- panel ---------- */
@@ -222,7 +234,7 @@
     display:flex;align-items:center;justify-content:space-between;padding:16px 16px 10px;
     border-bottom:1px solid var(--line-strong);
   }
-  .panel-head h2{font-size:16px;margin:0;font-weight:800;}
+  .panel-head h2{font-size:calc(16px * var(--fs-scale));margin:0;font-weight:800;}
   .panel-close{background:none;border:none;font-size:20px;color:var(--ink-soft);cursor:pointer;padding:4px;}
   .panel-body{overflow-y:auto;padding:12px 16px calc(16px + var(--safe-bottom));}
   .panel-actions{padding:10px 16px 4px;display:flex;gap:8px;}
@@ -232,10 +244,10 @@
   }
   .record-card.active{border-color:var(--red);box-shadow:0 0 0 1px var(--red) inset;}
   .record-info{flex:1;min-width:0;}
-  .record-date{font-weight:800;font-size:14.5px;}
-  .finalized-tag{font-size:10.5px;font-weight:700;color:var(--green);background:var(--green-soft);border:1px solid var(--green);border-radius:999px;padding:1px 7px;margin-left:4px;}
-  .record-store{font-size:12.5px;color:var(--ink-soft);margin-top:1px;}
-  .record-progress{font-size:11.5px;color:var(--ink-soft);margin-top:3px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;}
+  .record-date{font-weight:800;font-size:calc(14.5px * var(--fs-scale));}
+  .finalized-tag{font-size:calc(10.5px * var(--fs-scale));font-weight:700;color:var(--green);background:var(--green-soft);border:1px solid var(--green);border-radius:999px;padding:1px 7px;margin-left:4px;}
+  .record-store{font-size:calc(12.5px * var(--fs-scale));color:var(--ink-soft);margin-top:1px;}
+  .record-progress{font-size:calc(11.5px * var(--fs-scale));color:var(--ink-soft);margin-top:3px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;}
   .record-actions{display:flex;flex-direction:column;gap:6px;flex:0 0 auto;}
   .icon-btn{
     width:34px;height:34px;border-radius:999px;border:1px solid var(--line-strong);background:var(--paper);
@@ -253,30 +265,49 @@
   }
   .cat-edit-head{display:flex;gap:7px;align-items:center;margin-bottom:9px;}
   .cat-name-input{
-    flex:1.4;min-width:0;font-weight:800;font-size:14px;border:1px solid var(--line-strong);
+    flex:1.4;min-width:0;font-weight:800;font-size:calc(14px * var(--fs-scale));border:1px solid var(--line-strong);
     border-radius:var(--radius-sm);padding:7px 9px;font-family:inherit;background:#fff;color:var(--ink);
   }
   .cat-unit-input{
-    flex:1;min-width:0;font-size:12.5px;border:1px solid var(--line-strong);border-radius:var(--radius-sm);
+    flex:1;min-width:0;font-size:calc(12.5px * var(--fs-scale));border:1px solid var(--line-strong);border-radius:var(--radius-sm);
     padding:7px 8px;font-family:inherit;background:#fff;color:var(--ink-soft);
   }
   .cat-name-input:focus,.cat-unit-input:focus,.item-name-input:focus{outline:2px solid var(--red);outline-offset:1px;}
   .cat-edit-items{display:flex;flex-direction:column;gap:6px;}
   .item-edit-row{display:flex;gap:7px;align-items:center;}
   .item-name-input{
-    flex:1;min-width:0;font-size:14px;border:1px solid var(--line-strong);border-radius:var(--radius-sm);
+    flex:1;min-width:0;font-size:calc(14px * var(--fs-scale));border:1px solid var(--line-strong);border-radius:var(--radius-sm);
     padding:7px 9px;font-family:inherit;background:#fff;color:var(--ink);
   }
   .add-item-btn{
-    margin-top:8px;background:none;border:none;color:var(--red-dark);font-weight:700;font-size:12.5px;
+    margin-top:8px;background:none;border:none;color:var(--red-dark);font-weight:700;font-size:calc(12.5px * var(--fs-scale));
     cursor:pointer;padding:4px 0;font-family:inherit;
   }
-  .cat-empty-note{font-size:12.5px;color:var(--ink-soft);padding:4px 0 6px;}
+  .cat-empty-note{font-size:calc(12.5px * var(--fs-scale));color:var(--ink-soft);padding:4px 0 6px;}
+
+  /* ---------- export / share panel ---------- */
+  .export-card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius-sm);
+    padding:12px;margin-bottom:10px;
+  }
+  .export-card-title{font-weight:800;font-size:calc(14.5px * var(--fs-scale));color:var(--ink);}
+  .export-card-hint{font-size:calc(12.5px * var(--fs-scale));color:var(--ink-soft);margin-top:1px;}
+  .export-card-count{
+    font-size:calc(11.5px * var(--fs-scale));color:var(--ink-soft);margin-top:3px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  .export-card-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;}
+  .export-card-actions .btn{flex:1 1 130px;padding:7px 8px;font-size:calc(12px * var(--fs-scale));}
+  .export-all-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+  .export-all-row select{
+    flex:1 1 140px;border:1px solid var(--line-strong);background:var(--card);border-radius:var(--radius-sm);
+    padding:8px 9px;font-size:calc(13px * var(--fs-scale));color:var(--ink);font-family:inherit;
+  }
 
   /* ---------- toast ---------- */
   #toast{
     position:fixed;bottom:calc(18px + var(--safe-bottom));left:50%;transform:translateX(-50%) translateY(10px);
-    background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;font-weight:600;
+    background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;font-size:calc(13px * var(--fs-scale));font-weight:600;
     box-shadow:0 6px 20px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .25s ease, transform .25s ease;
     z-index:200;max-width:88vw;text-align:center;
   }
@@ -370,7 +401,14 @@
 
     <div class="toolbar-row">
       <span class="hint" id="saveHint">Autosaves on this device</span>
-      <button class="link-btn" id="toggleAllBtn">Expand all</button>
+      <div class="toolbar-right">
+        <div class="text-size-toggle" role="group" aria-label="Text size">
+          <button type="button" class="ts-btn ts-btn-sm" data-scale="1" aria-label="Normal text size">A</button>
+          <button type="button" class="ts-btn ts-btn-md" data-scale="1.18" aria-label="Large text size">A</button>
+          <button type="button" class="ts-btn ts-btn-lg" data-scale="1.4" aria-label="Extra large text size">A</button>
+        </div>
+        <button class="link-btn" id="toggleAllBtn">Expand all</button>
+      </div>
     </div>
   </header>
 
@@ -396,7 +434,14 @@
       <button class="panel-close" id="closeHistoryBtn" aria-label="Close">&times;</button>
     </div>
     <div class="panel-actions">
-      <button class="btn btn-ghost" id="exportAllBtn" style="flex:1;">Export all as CSV</button>
+      <div class="export-all-row">
+        <select id="exportAllMode">
+          <option value="all">Full (all items)</option>
+          <option value="counted">Counted items only</option>
+          <option value="ordered">Order list only</option>
+        </select>
+        <button class="btn btn-ghost" id="exportAllBtn">Export all as CSV</button>
+      </div>
     </div>
     <div class="panel-body" id="recordsList"></div>
   </div>
@@ -984,6 +1029,29 @@
     toggleAllBtn.textContent = expanded ? 'Collapse all' : 'Expand all';
   });
 
+  /* ---------------- text size ---------------- */
+  var TEXT_SCALE_KEY = 'delmart_text_scale_v1';
+  function loadTextScale(){
+    try{
+      var v = parseFloat(localStorage.getItem(TEXT_SCALE_KEY));
+      if(!isNaN(v)) return v;
+    }catch(e){}
+    return 1;
+  }
+  function applyTextScale(scale){
+    document.documentElement.style.setProperty('--fs-scale', scale);
+    document.querySelectorAll('.ts-btn').forEach(function(b){
+      b.classList.toggle('active', parseFloat(b.getAttribute('data-scale')) === scale);
+    });
+    try{ localStorage.setItem(TEXT_SCALE_KEY, String(scale)); }catch(e){}
+  }
+  document.querySelectorAll('.ts-btn').forEach(function(b){
+    b.addEventListener('click', function(){
+      applyTextScale(parseFloat(b.getAttribute('data-scale')));
+    });
+  });
+  applyTextScale(loadTextScale());
+
   /* ---------------- CSV export ---------------- */
   function csvEscape(v){
     v = String(v);
@@ -1021,32 +1089,160 @@
   }
   var CSV_HEADER = ['Date','Sheet','Store','Counted By','Category','Item','Quantity Counted','Suggested Order Qty'];
 
-  function shareOrDownloadCsv(filename, rows, shareTitle, shareText){
-    var csvStr = buildCsvString(CSV_HEADER, rows);
-    var file;
-    try{ file = new File([csvStr], filename, {type:'text/csv'}); }catch(e){ file = null; }
+  /* ---------------- PDF export (hand-rolled, no external libraries) ---------------- */
+  var PDF_PAGE_W = 612, PDF_PAGE_H = 792, PDF_MARGIN = 36;
+  var PDF_BODY_SIZE = 9, PDF_TITLE_SIZE = 13, PDF_LINE_H = 12;
 
+  function pdfSanitize(str){
+    var out = '';
+    for(var i=0;i<str.length;i++){
+      var code = str.charCodeAt(i);
+      if(code === 0x2014){ out += String.fromCharCode(0x97); }
+      else if(code === 0x2013){ out += String.fromCharCode(0x96); }
+      else if(code === 0x2018 || code === 0x2019){ out += "'"; }
+      else if(code === 0x201C || code === 0x201D){ out += '"'; }
+      else if(code >= 0x20 && code <= 0x7E){ out += str[i]; }
+      else { out += '?'; }
+    }
+    return out;
+  }
+  function pdfEscapeText(str){
+    return str.replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
+  }
+  function pdfLine(str){ return pdfEscapeText(pdfSanitize(str)); }
+  function padCol(str, width){
+    str = String(str);
+    if(str.length >= width) return str.slice(0, width-1) + ' ';
+    return str + ' '.repeat(width - str.length);
+  }
+  function joinCols(cols, widths){
+    return cols.map(function(v,i){ return padCol(v, widths[i]); }).join('');
+  }
+
+  function paginatePdf(title, metaLine, colHeader, colWidths, rows){
+    var headerLine = joinCols(colHeader, colWidths);
+    var sepLine = colWidths.map(function(w){ return '-'.repeat(w-1)+' '; }).join('');
+    var maxY = PDF_PAGE_H - PDF_MARGIN;
+    var minY = PDF_MARGIN + 12;
+    var pages = [];
+    var rowIdx = 0;
+    var pageNum = 0;
+    while(rowIdx < rows.length || pageNum === 0){
+      pageNum++;
+      var y = maxY;
+      var page = [];
+      if(pageNum === 1){
+        page.push({text:title, size:PDF_TITLE_SIZE, y:y}); y -= (PDF_LINE_H+5);
+        page.push({text:metaLine, size:PDF_BODY_SIZE, y:y}); y -= (PDF_LINE_H+7);
+      } else {
+        page.push({text:title+' (continued)', size:PDF_BODY_SIZE, y:y}); y -= (PDF_LINE_H+7);
+      }
+      page.push({text:headerLine, size:PDF_BODY_SIZE, y:y}); y -= PDF_LINE_H;
+      page.push({text:sepLine, size:PDF_BODY_SIZE, y:y}); y -= PDF_LINE_H;
+      while(y > minY && rowIdx < rows.length){
+        page.push({text:joinCols(rows[rowIdx], colWidths), size:PDF_BODY_SIZE, y:y});
+        y -= PDF_LINE_H;
+        rowIdx++;
+      }
+      pages.push(page);
+      if(rows.length === 0) break;
+    }
+    return pages;
+  }
+
+  function buildPdfBlob(title, metaLine, colHeader, colWidths, rows){
+    var pages = paginatePdf(title, metaLine, colHeader, colWidths, rows);
+    var numPages = pages.length;
+    var contentObjNums = [], pageObjNums = [];
+    var nextObjNum = 4;
+    for(var i=0;i<numPages;i++){ contentObjNums.push(nextObjNum++); pageObjNums.push(nextObjNum++); }
+    var kidsRefs = pageObjNums.map(function(n){ return n+' 0 R'; }).join(' ');
+
+    var out = '%PDF-1.4\n';
+    var objOffsets = {};
+    function pushObj(num, str){
+      objOffsets[num] = out.length;
+      out += num + ' 0 obj\n' + str + '\nendobj\n';
+    }
+
+    pushObj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+    pushObj(2, '<< /Type /Pages /Kids ['+kidsRefs+'] /Count '+numPages+' >>');
+    pushObj(3, '<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>');
+
+    for(var p=0;p<numPages;p++){
+      var contentLines = pages[p].map(function(ln){
+        return 'BT /F1 '+ln.size+' Tf 1 0 0 1 '+PDF_MARGIN+' '+ln.y+' Tm ('+pdfLine(ln.text)+') Tj ET';
+      }).join('\n');
+      pushObj(contentObjNums[p], '<< /Length '+contentLines.length+' >>\nstream\n'+contentLines+'\nendstream');
+      pushObj(pageObjNums[p], '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+PDF_PAGE_W+' '+PDF_PAGE_H+'] /Resources << /Font << /F1 3 0 R >> >> /Contents '+contentObjNums[p]+' 0 R >>');
+    }
+
+    var totalObjs = 3 + numPages*2;
+    var xrefStart = out.length;
+    var xref = 'xref\n0 '+(totalObjs+1)+'\n0000000000 65535 f \n';
+    for(var n=1;n<=totalObjs;n++){
+      xref += String(objOffsets[n]).padStart(10,'0') + ' 00000 n \n';
+    }
+    out += xref;
+    out += 'trailer\n<< /Size '+(totalObjs+1)+' /Root 1 0 R >>\nstartxref\n'+xrefStart+'\n%%EOF';
+
+    var bytes = new Uint8Array(out.length);
+    for(var i2=0;i2<out.length;i2++){ bytes[i2] = out.charCodeAt(i2) & 0xFF; }
+    return new Blob([bytes], {type:'application/pdf'});
+  }
+
+  var PDF_COL_HEADER = ['Category', 'Item', 'Counted', 'Order Qty'];
+  var PDF_COL_WIDTHS = [26, 30, 10, 10];
+
+  function rowsToPdfCols(rows){
+    // rows come from recordToRows(): [date, sheet, store, countedBy, category, item, qty, order]
+    return rows.map(function(r){ return [r[4], r[5], r[6], r[7]]; });
+  }
+  function buildPdfForRecord(rec, mode, label){
+    var sheet = findSheet(rec.sheetId) || activeSheet();
+    var rows = recordToRows(rec, mode);
+    var title = 'DEL MART — ' + label;
+    var metaLine = 'Sheet: '+sheet.name+'   Store: '+rec.store+'   Date: '+rec.date+(rec.countedBy ? '   Counted by: '+rec.countedBy : '');
+    return buildPdfBlob(title, metaLine, PDF_COL_HEADER, PDF_COL_WIDTHS, rowsToPdfCols(rows));
+  }
+  function downloadBlob(filename, blob){
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); }, 100);
+  }
+  function shareOrDownloadBlob(filename, blob, mimeType, shareTitle, shareText){
+    var file;
+    try{ file = new File([blob], filename, {type:mimeType}); }catch(e){ file = null; }
     if(file && navigator.canShare && navigator.canShare({files:[file]})){
       navigator.share({files:[file], title:shareTitle, text:shareText}).then(function(){
         showToast('Shared');
       }).catch(function(err){
         if(err && err.name !== 'AbortError'){
-          downloadCsv(filename, CSV_HEADER, rows);
-          showToast('Could not open share sheet — CSV downloaded instead');
+          downloadBlob(filename, blob);
+          showToast('Could not open share sheet — file downloaded instead');
         }
       });
     } else {
-      downloadCsv(filename, CSV_HEADER, rows);
-      showToast('Sharing not supported on this browser — CSV downloaded instead');
+      downloadBlob(filename, blob);
+      showToast('Sharing not supported on this browser — file downloaded instead');
     }
   }
 
+  function shareOrDownloadCsv(filename, rows, shareTitle, shareText){
+    var blob = new Blob([buildCsvString(CSV_HEADER, rows)], {type:'text/csv;charset=utf-8;'});
+    shareOrDownloadBlob(filename, blob, 'text/csv', shareTitle, shareText);
+  }
+
   document.getElementById('exportAllBtn').addEventListener('click', function(){
+    var mode = document.getElementById('exportAllMode').value;
     var allRows = [];
     Object.values(state.records).sort(function(a,b){return (a.date>b.date)?-1:1;}).forEach(function(rec){
-      allRows = allRows.concat(recordToRows(rec, 'all'));
+      allRows = allRows.concat(recordToRows(rec, mode));
     });
-    downloadCsv('stock-counts-all.csv', CSV_HEADER, allRows);
+    var fileTag = mode === 'counted' ? '-counted' : (mode === 'ordered' ? '-order' : '');
+    downloadCsv('stock-counts-all'+fileTag+'.csv', CSV_HEADER, allRows);
     showToast('All counts exported');
   });
 
@@ -1061,19 +1257,18 @@
 
   function renderExportList(){
     var rec = activeRecord();
-    var safeStore = (rec.store||'store').replace(/[^a-z0-9]+/gi,'-');
     var html = '';
     EXPORT_VARIANTS.forEach(function(v){
       var rows = recordToRows(rec, v.mode);
-      html += '<div class="record-card">';
-      html += '<div class="record-info">';
-      html += '<div class="record-date">'+escapeHtml(v.label)+'</div>';
-      html += '<div class="record-store">'+escapeHtml(v.hint)+'</div>';
-      html += '<div class="record-progress">'+rows.length+' item'+(rows.length===1?'':'s')+'</div>';
-      html += '</div>';
-      html += '<div class="record-actions">';
-      html += '<button class="icon-btn" data-dl="'+v.mode+'" aria-label="Download"><svg viewBox="0 0 16 16" fill="none"><path d="M8 2v8m0 0-3-3m3 3 3-3M3 13h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
-      html += '<button class="icon-btn" data-shr="'+v.mode+'" aria-label="Share"><svg viewBox="0 0 16 16" fill="none"><path d="M11 5.5 8 2 5 5.5M8 2v9M3 10v3.4c0 .3.3.6.6.6h8.8c.3 0 .6-.3.6-.6V10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
+      html += '<div class="export-card">';
+      html += '<div class="export-card-title">'+escapeHtml(v.label)+'</div>';
+      html += '<div class="export-card-hint">'+escapeHtml(v.hint)+'</div>';
+      html += '<div class="export-card-count">'+rows.length+' item'+(rows.length===1?'':'s')+'</div>';
+      html += '<div class="export-card-actions">';
+      html += '<button class="btn btn-ghost" data-dl="'+v.mode+'" data-fmt="csv">&#8595; CSV</button>';
+      html += '<button class="btn btn-ghost" data-shr="'+v.mode+'" data-fmt="csv">&#8593; Share CSV</button>';
+      html += '<button class="btn btn-ghost" data-dl="'+v.mode+'" data-fmt="pdf">&#8595; PDF</button>';
+      html += '<button class="btn btn-ghost" data-shr="'+v.mode+'" data-fmt="pdf">&#8593; Share PDF</button>';
       html += '</div></div>';
     });
     exportList.innerHTML = html;
@@ -1090,22 +1285,35 @@
     if(e.target === exportOverlay) exportOverlay.classList.add('hidden');
   });
   exportList.addEventListener('click', function(e){
-    var dlBtn = e.target.closest('[data-dl]');
-    var shrBtn = e.target.closest('[data-shr]');
-    var mode = dlBtn ? dlBtn.getAttribute('data-dl') : (shrBtn ? shrBtn.getAttribute('data-shr') : null);
-    if(!mode) return;
+    var btn = e.target.closest('[data-dl], [data-shr]');
+    if(!btn) return;
+    var isDownload = btn.hasAttribute('data-dl');
+    var mode = btn.getAttribute(isDownload ? 'data-dl' : 'data-shr');
+    var fmt = btn.getAttribute('data-fmt');
     var variant = EXPORT_VARIANTS.filter(function(v){ return v.mode === mode; })[0];
     var rec = activeRecord();
-    var rows = recordToRows(rec, mode);
     var safeStore = (rec.store||'store').replace(/[^a-z0-9]+/gi,'-');
-    var filename = 'stock-count-'+safeStore+variant.fileTag+'-'+rec.date+'.csv';
-    if(dlBtn){
-      downloadCsv(filename, CSV_HEADER, rows);
-      showToast('CSV exported');
-    } else if(shrBtn){
-      shareOrDownloadCsv(filename, rows,
-        variant.label+' — '+rec.store+' ('+rec.date+')',
-        variant.label+' for '+rec.store+' on '+rec.date);
+    var shareTitle = variant.label+' — '+rec.store+' ('+rec.date+')';
+    var shareText = variant.label+' for '+rec.store+' on '+rec.date;
+
+    if(fmt === 'csv'){
+      var rows = recordToRows(rec, mode);
+      var filename = 'stock-count-'+safeStore+variant.fileTag+'-'+rec.date+'.csv';
+      if(isDownload){
+        downloadCsv(filename, CSV_HEADER, rows);
+        showToast('CSV exported');
+      } else {
+        shareOrDownloadCsv(filename, rows, shareTitle, shareText);
+      }
+    } else {
+      var pdfBlob = buildPdfForRecord(rec, mode, variant.label);
+      var pdfFilename = 'stock-count-'+safeStore+variant.fileTag+'-'+rec.date+'.pdf';
+      if(isDownload){
+        downloadBlob(pdfFilename, pdfBlob);
+        showToast('PDF exported');
+      } else {
+        shareOrDownloadBlob(pdfFilename, pdfBlob, 'application/pdf', shareTitle, shareText);
+      }
     }
   });
 
